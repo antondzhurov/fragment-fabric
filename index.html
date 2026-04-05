@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRAGMENT FABRIC - Creative Studio</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Background Music -->
+    <audio id="bgMusic" autoplay loop>
+        <source src="r-b-calming-piano-sad-melody-quiet-loop_77bpm_E_minor.wav" type="audio/wav">
+    </audio>
+    
+    <!-- Grain Overlay -->
+    <div class="grain-overlay"></div>
+    
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+    
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-left">
+            <a href="#home" class="nav-logo" id="logo">
+                <div class="logo-text-vertical">
+                    <div class="logo-line">FRAGMENT</div>
+                    <div class="logo-line">FABRIC</div>
+                </div>
+                <div class="logo-subtitle">CREATIVE STUDIO</div>
+            </a>
+            <div class="nav-spacer"></div>
+            <a href="#contact" class="nav-contact-btn">
+                <svg class="btn-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+                <span>CONTACT</span>
+            </a>
+        </div>
+        <div class="nav-menu">
+            <div id="n-work" class="nav-side-btn nav-work-btn" style="cursor: pointer;">
+                <svg class="btn-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+                <span>WORK</span>
+            </div>
+            <div id="n-ab" class="nav-side-btn nav-studio-btn" style="cursor: pointer;">
+                <svg class="btn-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+                <span>STUDIO</span>
+            </div>
+        </div>
+        <div class="nav-toggle" id="navToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <!-- Work Page Overlay -->
+    <div class="pa" id="workOverlay">
+        <div class="pa-bg"></div>
+        
+        <div class="pa-close" id="workClose">
+            <svg width="30" height="30" viewBox="0 0 30 30">
+                <line x1="5" y1="5" x2="25" y2="25" stroke="#333" stroke-width="2"/>
+                <line x1="25" y1="5" x2="5" y2="25" stroke="#333" stroke-width="2"/>
+            </svg>
+        </div>
+        
+        <!-- Project Counter -->
+        <div class="work-counter">
+            <div class="work-counter-current">01</div>
+            <div class="work-counter-separator">&nbsp;/&nbsp;</div>
+            <div class="work-counter-total">12</div>
+        </div>
+        
+        
+        <!-- Work Carousel -->
+        <section class="work-carousel-section">
+            <div class="work-carousel-container">
+                <div class="work-carousel">
+                    <!-- Project slides -->
+                    <div class="work-slide" data-index="0">
+                        <div class="work-slide-image">
+                            <img src="https://images.unsplash.com/photo-1560343090-f0409e92791a?w=1200&h=800&fit=crop&q=80" alt="ESPN Project" class="work-slide-img">
+                        </div>
+                    </div>
+                    <div class="work-slide" data-index="1">
+                        <div class="work-slide-image">
+                            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1200&h=800&fit=crop&q=80" alt="NIKE Project" class="work-slide-img">
+                        </div>
+                    </div>
+                    <div class="work-slide" data-index="2">
+                        <div class="work-slide-image">
+                            <img src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=1200&h=800&fit=crop&q=80" alt="SPOTIFY Project" class="work-slide-img">
+                        </div>
+                    </div>
+                    <div class="work-slide" data-index="3">
+                        <div class="work-slide-image">
+                            <img src="https://images.unsplash.com/photo-1591337676887-a217a6970a8a?w=1200&h=800&fit=crop&q=80" alt="APPLE Project" class="work-slide-img">
+                        </div>
+                    </div>
+                    <div class="work-slide" data-index="4">
+                        <div class="work-slide-image">
+                            <img src="https://images.unsplash.com/photo-1556906781-9a412961c28c?w=1200&h=800&fit=crop&q=80" alt="ADIDAS Project" class="work-slide-img">
+                        </div>
+                    </div>
+                    <div class="work-slide" data-index="5">
+                        <div class="work-slide-image">
+                            <img src="https://images.unsplash.com/photo-1617788138017-80ad40651399?w=1200&h=800&fit=crop&q=80" alt="TESLA Project" class="work-slide-img">
+                        </div>
+                    </div>
+                    <div class="work-slide" data-index="6">
+                        <div class="work-slide-image">
+                            <img src="https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=1200&h=800&fit=crop&q=80" alt="NETFLIX Project" class="work-slide-img">
+                        </div>
+                    </div>
+                    <div class="work-slide" data-index="7">
+                        <div class="work-slide-image">
+                            <img src="https://images.unsplash.com/photo-1573804633927-bfcbcd909acd?w=1200&h=800&fit=crop&q=80" alt="GOOGLE Project" class="work-slide-img">
+                        </div>
+                    </div>
+                    <div class="work-slide" data-index="8">
+                        <div class="work-slide-image">
+                            <img src="https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=1200&h=800&fit=crop&q=80" alt="SAMSUNG Project" class="work-slide-img">
+                        </div>
+                    </div>
+                    <div class="work-slide" data-index="9">
+                        <div class="work-slide-image">
+                            <img src="https://images.unsplash.com/photo-1622519407650-3df9883f76a5?w=1200&h=800&fit=crop&q=80" alt="META Project" class="work-slide-img">
+                        </div>
+                    </div>
+                    <div class="work-slide" data-index="10">
+                        <div class="work-slide-image">
+                            <img src="https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?w=1200&h=800&fit=crop&q=80" alt="DISNEY+ Project" class="work-slide-img">
+                        </div>
+                    </div>
+                    <div class="work-slide" data-index="11">
+                        <div class="work-slide-image">
+                            <img src="https://images.unsplash.com/photo-1523474253046-8cd2748b5fd2?w=1200&h=800&fit=crop&q=80" alt="AMAZON Project" class="work-slide-img">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Info - Left Side -->
+            <div class="work-project-info-left">
+                <h2 class="work-project-title">ESPN</h2>
+                <p class="work-project-subtitle">Carlos Alcaraz</p>
+            </div>
+            
+            <!-- Project Info - Right Side -->
+            <div class="work-project-info-right">
+                <p class="work-project-type-label">Platform</p>
+                <p class="work-project-year">2023</p>
+            </div>
+
+            <!-- Bottom HUD -->
+            <div class="work-hud">
+                <div class="work-hud-left">
+                    <span class="work-date-label">MON</span>
+                    <span class="work-date-copy">©</span>
+                    <span class="work-date">MAR. 23</span>
+                    <span class="work-day">DAY 1,483</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Studio Page Overlay -->
+    <div class="pa" id="studioOverlay">
+        <div class="pa-bg"></div>
+        <div class="pa-close" id="studioClose">
+            <svg width="30" height="30" viewBox="0 0 30 30">
+                <line x1="5" y1="5" x2="25" y2="25" stroke="white" stroke-width="2"/>
+                <line x1="25" y1="5" x2="5" y2="25" stroke="white" stroke-width="2"/>
+            </svg>
+        </div>
+        
+        <!-- Studio Intro Section -->
+        <section id="ab-st" class="pa-m pa-tm">
+            <div class="pa-lr z-y">
+                <div>
+                    <h2 class="y_"><span class="y">Studio</span></h2>
+                </div>
+                <div>
+                    <div class="pa-ye y_">
+                        <div class="y">Make It Count.</div>
+                    </div>
+                    <p class="z-s z-s-0-2">
+                        <span class="y_"><span class="y">We design creative content,</span></span>
+                        <span class="y_"><span class="y">motion graphics, and visual</span></span>
+                        <span class="y_"><span class="y">experiences worth remembering.</span></span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Us Section -->
+        <section id="ab-ab" class="pa-m pa-se z-y z-y-0-2">
+            <div class="pa-li"><div></div></div>
+            <div class="pa-lr">
+                <div class="pa-tm">
+                    <h2 class="y_"><span class="y">About us</span></h2>
+                </div>
+                <div>
+                    <div class="pa-tm pa-ye y_">
+                        <div class="y">A</div>
+                    </div>
+                    <p class="pa-ts z-s z-s-0-3">
+                        <span class="y_"><span class="y">FRAGMENT FABRIC is a creative studio established</span></span>
+                        <span class="y_"><span class="y">in 2023 and based in Kazanlak, Bulgaria. Our</span></span>
+                        <span class="y_"><span class="y">confidence comes from dedicated experience, during</span></span>
+                        <span class="y_"><span class="y">which we have honed our skills and perfected the</span></span>
+                        <span class="y_"><span class="y">quality of our services. We work with passion to</span></span>
+                        <span class="y_"><span class="y">create memorable Motion Design, 3D Visualizations,</span></span>
+                        <span class="y_"><span class="y">and Video Production that inspire.</span></span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="ab-se" class="pa-se z-y">
+            <div class="pa-li pa-m"><div></div></div>
+            <div class="pa-lr pa-tm pa-m">
+                <div>
+                    <h2 class="y_"><span class="y">Services</span></h2>
+                </div>
+                <div class="y_">
+                    <div class="pa-ye y">B</div>
+                </div>
+            </div>
+            <ul class="ab-cs_">
+                <li class="ab-cs z-o cu-z-s">
+                    <div class="ab-cs-la pa-m">
+                        <h3 class="mo y_"><span class="y">MOTION DESIGN</span></h3>
+                    </div>
+                    <div class="pa-m cu-z-s">
+                        <p class="ab-cs-p pa-txs">Motion design is a powerful tool that can enhance the effectiveness of communication and audience engagement. With its numerous advantages, animated design continues to play an essential role in the fields of marketing, advertising, and education, offering innovative and creative solutions to the challenges of modern communication.</p>
+                    </div>
+                    <div class="pa-li pa-m"><div></div></div>
+                </li>
+                <li class="ab-cs z-o cu-z-s">
+                    <div class="ab-cs-la pa-m">
+                        <h3 class="mo y_"><span class="y">3D MODELING & VISUALIZATION</span></h3>
+                    </div>
+                    <div class="pa-m cu-z-s">
+                        <p class="ab-cs-p pa-txs">The combination of 3D modeling and visualization forms a powerful alliance, empowering designers to conceive solutions that were once deemed impossible. This technological symbiosis has resulted in numerous successes across various industries, including architecture, automotive, product design, and entertainment.</p>
+                    </div>
+                    <div class="pa-li pa-m"><div></div></div>
+                </li>
+                <li class="ab-cs z-o cu-z-s">
+                    <div class="ab-cs-la pa-m">
+                        <h3 class="mo y_"><span class="y">VIDEO PRODUCTION</span></h3>
+                    </div>
+                    <div class="pa-m cu-z-s">
+                        <p class="ab-cs-p pa-txs">Video production is a rewarding process that requires careful planning, efficient execution, and meticulous post-production. By understanding and mastering these stages, we create compelling videos that engage and inspire audiences, regardless of your field or purpose.</p>
+                    </div>
+                    <div class="pa-li pa-m"><div></div></div>
+                </li>
+            </ul>
+        </section>
+
+        <!-- Contact Section in Overlay -->
+        <section id="ab-co" class="pa-se pa-m z-y">
+            <div class="pa-li"><div></div></div>
+            <div class="pa-lr pa-tm">
+                <div>
+                    <h2 class="y_"><span class="y">Contact</span></h2>
+                </div>
+                <div>
+                    <div class="pa-ye z-y y_">
+                        <div class="y">C</div>
+                    </div>
+                    <div class="pa-ts">
+                        <div id="ab-co-em" class="z-y">
+                            <a class="cu-z-s pa-contact-link" href="mailto:fragmentfabric@gmail.com">
+                                <div class="y_"><div class="y">Say Hello</div></div>
+                                <div class="y_"><div class="y">fragmentfabric@gmail.com</div></div>
+                            </a>
+                            <a class="cu-z-s pa-contact-link" href="tel:+359882814412">
+                                <div class="y_"><div class="y">Call Us</div></div>
+                                <div class="y_"><div class="y">+359 882 814 412</div></div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Location Section -->
+        <div class="ab-lo pa-se pa-m">
+            <div class="z-y">
+                <div class="pa-li"><div></div></div>
+                <div class="pa-lr pa-tm">
+                    <div>
+                        <div class="y_"><div class="y"><span class="ab-lo-xl">Kazanlak</span></div></div>
+                        <div class="y_"><div class="ab-lo-gr y"><span class="ab-lo-xl">Bulgaria</span></div></div>
+                    </div>
+                    <div class="ab-lo-ri">
+                        <div>
+                            <div class="y_"><div class="ab-lo-gr y">Europe</div></div>
+                            <div class="ab-lo-ri-ti y_"><div class="y">EET</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div id="ab-fo" class="pa-m z-y">
+            <div id="ab-fo-0" class="y_"><div class="y">©2026</div></div>
+            <div id="ab-fo-1" class="ab-fo-gr y_"><div class="y">ADDRESS</div></div>
+            <div id="ab-fo-2">
+                <div class="y_"><div class="y">FRAGMENT FABRIC</div></div>
+                <div class="y_"><div class="y">6100, Georgi Benkovski 6 str</div></div>
+                <div class="y_"><div class="y">Kazanlak, Bulgaria</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-background">
+            <div class="hero-gradient"></div>
+        </div>
+        <!-- Anubis Image with Scroll Zoom -->
+        <div class="anubis-container">
+            <img src="images/anubis-web3.png" alt="Anubis Web3" class="anubis-image" id="anubisImage">
+        </div>
+        <div class="hero-content">
+            <h1 class="hero-title" data-splitting>
+                <span class="line"><span class="word">Creating Visual</span></span>
+                <span class="line"><span class="word">Stories That</span></span>
+                <span class="line"><span class="word">Inspire</span></span>
+            </h1>
+            <h1 class="hero-title-outline" aria-hidden="true">
+                <span class="line"><span class="word">Creating Visual</span></span>
+                <span class="line"><span class="word">Stories That</span></span>
+                <span class="line"><span class="word">Inspire</span></span>
+            </h1>
+            <p class="hero-subtitle reveal-text">Creative Studio / Motion Design / 3D Visualization</p>
+        </div>
+    </section>
+
+    <!-- Work Section -->
+    <section id="work" class="work">
+        <div class="container-fluid">
+            <h2 class="section-title">Our Work</h2>
+            <div class="work-grid">
+                <div class="work-item">
+                    <div class="work-image" style="background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <div class="work-overlay">
+                            <h4>Motion Design Project</h4>
+                            <p>Brand Animation</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="work-item">
+                    <div class="work-image" style="background-image: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <div class="work-overlay">
+                            <h4>3D Visualization</h4>
+                            <p>Product Rendering</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="work-item">
+                    <div class="work-image" style="background-image: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <div class="work-overlay">
+                            <h4>Video Production</h4>
+                            <p>Corporate Video</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="work-item">
+                    <div class="work-image" style="background-image: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                        <div class="work-overlay">
+                            <h4>Motion Graphics</h4>
+                            <p>Explainer Video</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="work-item">
+                    <div class="work-image" style="background-image: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                        <div class="work-overlay">
+                            <h4>3D Modeling</h4>
+                            <p>Architectural Viz</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="work-item">
+                    <div class="work-image" style="background-image: linear-gradient(135deg, #30cfd0 0%, #330867 100%);">
+                        <div class="work-overlay">
+                            <h4>Creative Direction</h4>
+                            <p>Full Campaign</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <!-- Contact Overlay -->
+    <div class="pa" id="contactOverlay">
+        <div class="pa-bg"></div>
+        <div class="pa-bg-2"></div>
+        <div class="pa-close" id="contactClose">
+            <svg width="30" height="30" viewBox="0 0 30 30">
+                <line x1="5" y1="5" x2="25" y2="25" stroke="#ffffff" stroke-width="2"/>
+                <line x1="25" y1="5" x2="5" y2="25" stroke="#ffffff" stroke-width="2"/>
+            </svg>
+        </div>
+        
+        <div class="container contact-container">
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <div class="contact-header">
+                        <h2 class="contact-title">Let's Work<br>Together</h2>
+                    </div>
+                    
+                    <div class="contact-details">
+                        <div class="contact-detail">
+                            <span class="detail-label">Location</span>
+                            <p>6100, Georgi Benkovski 6 str<br>Kazanlak, Bulgaria</p>
+                        </div>
+                        <div class="contact-detail">
+                            <span class="detail-label">Email</span>
+                            <p><a href="mailto:fragmentfabric@gmail.com">fragmentfabric@gmail.com</a></p>
+                        </div>
+                        <div class="contact-detail">
+                            <span class="detail-label">Phone</span>
+                            <p><a href="tel:+359882814412">+359 882 814 412</a></p>
+                        </div>
+                    </div>
+
+                    <div class="social-links">
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook</a>
+                        <span class="social-separator">/</span>
+                        <a href="https://x.com/" target="_blank" rel="noopener">X.com</a>
+                        <span class="social-separator">/</span>
+                        <a href="https://www.pinterest.com/" target="_blank" rel="noopener">Pinterest</a>
+                    </div>
+                </div>
+
+                <div class="contact-form-wrapper">
+                    <form class="contact-form" id="contactForm" autocomplete="off">
+                        <div class="form-group">
+                            <input type="text" name="name" id="name" required autocomplete="off">
+                            <label for="name">Name</label>
+                            <span class="form-line"></span>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" name="email" id="email" required autocomplete="off">
+                            <label for="email">Email</label>
+                            <span class="form-line"></span>
+                        </div>
+                        <div class="form-group">
+                            <textarea name="message" id="message" rows="5" required autocomplete="off"></textarea>
+                            <label for="message">Message</label>
+                            <span class="form-line"></span>
+                        </div>
+                        <button type="submit" class="btn-submit">
+                            <span class="btn-text">Send Message</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
