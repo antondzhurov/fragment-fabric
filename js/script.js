@@ -61,6 +61,86 @@
 })();
 
 // ===========================
+// Animated tile mask over the hero video
+// Tiles get a varied dark colour + opacity; several random tiles fade to
+// fully transparent (revealing the video) and the set shifts over time.
+// ===========================
+(function initVideoGrid() {
+    const grid = document.getElementById('videoGrid');
+    if (!grid) return;
+    const TILE = 352; // target tile size in px (large chunky tiles)
+    // Left side (behind the logo): dark colours only, but reveals the video.
+    const COLORS_LEFT = ['#1F1F1F', '#3A5458', '#15171f', '#101216', '#0e1116'];
+    // Right side (behind the text): only dark colours, solid (no video reveal).
+    const COLORS_DARK = ['#1F1F1F', '#3A5458', '#15171f', '#101216'];
+    const SPLIT = 0.5; // fraction of width: left of this = effect zone, right = dark
+    let tiles = [];
+    let leftTiles = []; // indices eligible to reveal the video
+
+    function build() {
+        const cols = Math.ceil(window.innerWidth / TILE);
+        const rows = Math.ceil(window.innerHeight / TILE);
+        grid.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
+        grid.style.gridTemplateRows = 'repeat(' + rows + ', 1fr)';
+        grid.innerHTML = '';
+        tiles = [];
+        leftTiles = [];
+        const total = cols * rows;
+        for (let i = 0; i < total; i++) {
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            const xFrac = (col + 0.5) / cols;
+            const yFrac = (row + 0.5) / rows;
+            const isLeft = xFrac < SPLIT;
+
+            const t = document.createElement('div');
+            t.className = 'grid-tile';
+            if (isLeft) {
+                t.style.backgroundColor = COLORS_LEFT[Math.floor(Math.random() * COLORS_LEFT.length)];
+                // ~25% fully solid colour blocks, the rest medium/translucent
+                t.dataset.base = Math.random() < 0.25 ? '1' : (0.45 + Math.random() * 0.35).toFixed(2);
+                leftTiles.push(i);
+            } else {
+                // right side: mostly dark, with occasional light accents — but only in the
+                // lower area so they never land behind the top-right hero text
+                const light = yFrac > 0.5 && Math.random() < 0.22;
+                t.style.backgroundColor = light
+                    ? (Math.random() < 0.5 ? '#C9ADA7' : '#FDFDF9')
+                    : COLORS_DARK[Math.floor(Math.random() * COLORS_DARK.length)];
+                t.dataset.base = Math.random() < 0.25 ? '1' : (0.35 + Math.random() * 0.45).toFixed(2);
+            }
+            t.style.opacity = t.dataset.base;
+            grid.appendChild(t);
+            tiles.push(t);
+        }
+    }
+
+    function shuffle() {
+        // restore every tile to its own base opacity...
+        for (let i = 0; i < tiles.length; i++) tiles[i].style.opacity = tiles[i].dataset.base;
+        // ...then clear several random LEFT tiles so the video shows through behind the logo
+        if (!leftTiles.length) return;
+        const n = Math.max(3, Math.round(leftTiles.length * 0.18));
+        const picked = new Set();
+        let guard = 0;
+        while (picked.size < n && guard++ < 500) {
+            picked.add(leftTiles[Math.floor(Math.random() * leftTiles.length)]);
+        }
+        picked.forEach(i => { tiles[i].style.opacity = '0'; });
+    }
+
+    build();
+    shuffle();
+    setInterval(shuffle, 2400);
+
+    let rt;
+    window.addEventListener('resize', () => {
+        clearTimeout(rt);
+        rt = setTimeout(() => { build(); shuffle(); }, 250);
+    });
+})();
+
+// ===========================
 // Dynamic Logo Sizing
 // ===========================
 function resizeLogo() {

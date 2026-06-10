@@ -3518,3 +3518,19 @@ textarea:-webkit-autofill:active {
 /* clean swap: short hides, full address shows (column grows upward) */
 .hero-meta-location:hover .hero-loc-short { display: none; }
 .hero-meta-location:hover .hero-loc-full { display: flex; }
+
+/* ============================================================
+   ANIMATED TILE MASK over the hero video
+   (tiles have varied color + opacity; random tiles reveal the video)
+   ============================================================ */
+.video-grid {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: grid;
+    pointer-events: none;
+}
+.grid-tile {
+    transition: opacity 1.3s ease;
+    will-change: opacity;
+}
