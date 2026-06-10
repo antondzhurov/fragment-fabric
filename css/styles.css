@@ -283,7 +283,7 @@ body:has(#contactOverlay.active) .logo-subtitle {
 .logo-line {
     writing-mode: vertical-rl;
     text-orientation: upright;
-    font-size: 26px;
+    font-size: clamp(16px, calc((100vh - 600px) / 14), 40px);
     font-weight: 700;
     letter-spacing: 2px;
     text-transform: uppercase;
@@ -344,150 +344,8 @@ body:has(#contactOverlay.active) .logo-subtitle {
     min-height: 5px;
 }
 
-/* Responsive Logo Sizes */
-/* 4K and Ultra-wide */
-@media (min-width: 2560px) {
-    .logo-line {
-        font-size: 36px;
-        letter-spacing: 3px;
-    }
-    
-    .logo-text-vertical {
-        gap: 40px;
-    }
-    
-    .logo-subtitle {
-        font-size: 22px;
-        letter-spacing: 5.5px;
-        right: -30px;
-        top: 14px;
-    }
-    
-    .nav-logo {
-        gap: 14px;
-    }
-    
-    .nav-spacer {
-        min-height: 0px;
-    }
-}
-
-/* QHD 2560x1440 */
-@media (max-width: 2559px) and (min-width: 1920px) {
-    .logo-line {
-        font-size: 32px;
-        letter-spacing: 2.5px;
-    }
-    
-    .logo-text-vertical {
-        gap: 35px;
-    }
-    
-    .logo-subtitle {
-        font-size: 21px;
-        letter-spacing: 5px;
-        right: -28px;
-        top: 14px;
-    }
-    
-    .nav-logo {
-        gap: 12px;
-    }
-}
-
-/* Full HD 1920x1080 */
-@media (max-width: 1919px) and (min-width: 1440px) {
-    .logo-line {
-        font-size: 28px;
-        letter-spacing: 2.5px;
-    }
-    
-    .logo-text-vertical {
-        gap: 30px;
-    }
-    
-    .logo-subtitle {
-        font-size: 20px;
-        letter-spacing: 4.5px;
-        right: -26px;
-        top: 14px;
-    }
-    
-    .nav-logo {
-        gap: 10px;
-    }
-}
-
-/* Laptop 1440-1600px */
-@media (max-width: 1439px) and (min-width: 1200px) {
-    .logo-line {
-        font-size: 26px;
-        letter-spacing: 2px;
-    }
-    
-    .logo-text-vertical {
-        gap: 28px;
-    }
-    
-    .logo-subtitle {
-        font-size: 19px;
-        letter-spacing: 4px;
-        right: -25px;
-        top: 14px;
-    }
-    
-    .nav-logo {
-        gap: 10px;
-    }
-}
-
-/* Small Laptop / Tablet Landscape 1200px */
-@media (max-width: 1199px) and (min-width: 968px) {
-    .logo-line {
-        font-size: 24px;
-        letter-spacing: 2px;
-    }
-    
-    .logo-text-vertical {
-        gap: 25px;
-    }
-    
-    .logo-subtitle {
-        font-size: 18px;
-        letter-spacing: 3.5px;
-        right: -24px;
-        top: 14px;
-    }
-    
-    .nav-logo {
-        gap: 8px;
-    }
-}
-
-/* Tablet Portrait 968px */
-@media (max-width: 967px) and (min-width: 769px) {
-    .logo-line {
-        font-size: 22px;
-        letter-spacing: 1.5px;
-    }
-    
-    .logo-text-vertical {
-        gap: 22px;
-    }
-    
-    .logo-subtitle {
-        font-size: 17px;
-        letter-spacing: 3px;
-        right: -23px;
-        top: 14px;
-    }
-    
-    .nav-logo {
-        gap: 8px;
-    }
-}
-
-/* Mobile - already defined in main mobile media query at line 651 */
+/* Responsive Logo Sizes - auto-calculated to fill space to contact button */
+/* Mobile - already defined in main mobile media query */
 
 /* Navigation Contact Button */
 .nav-contact-btn {
@@ -990,7 +848,7 @@ body.work-overlay-active .n-l.active .n-c-s {
 /* Anubis Image with Scroll Zoom */
 .anubis-container {
     position: fixed;
-    top: 40%;
+    top: 35%;
     left: 50%;
     transform: translate(-50%, -50%);
     z-index: 50000;
@@ -1009,7 +867,8 @@ body.work-overlay-active .n-l.active .n-c-s {
     height: auto;
     object-fit: contain;
     will-change: transform;
-    filter: drop-shadow(0 0 50px rgba(99, 102, 241, 0.8));
+    transform: scale(15);
+    filter: drop-shadow(0 0 40px rgba(99, 102, 241, 0.6));
     opacity: 0.85;
     pointer-events: auto;
     display: block;
@@ -1779,7 +1638,7 @@ textarea:-webkit-autofill:active {
     left: 0;
     width: 100%;
     height: 100vh;
-    background: transparent;
+    background: #0a0a0a;
     z-index: 9000;
     overflow-y: auto;
     overflow-x: hidden;
@@ -2218,6 +2077,11 @@ textarea:-webkit-autofill:active {
     pointer-events: none;
     z-index: 1;
     will-change: transform;
+}
+
+/* Studio Overlay background */
+#studioOverlay .pa-bg {
+    background: #0a0a0a;
 }
 
 /* Work Overlay - Clock-like rotating color animation */
@@ -2881,7 +2745,7 @@ textarea:-webkit-autofill:active {
 
 /* Center slide - main focus with entrance animation */
 .work-slide[data-position="center"] {
-    transform: scale(1);
+    transform: scale(0.9);
     opacity: 1;
     z-index: 10;
     pointer-events: auto;
@@ -2911,6 +2775,33 @@ textarea:-webkit-autofill:active {
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+/* Real site screenshots: fill the frame, anchored to the top so the
+   nav + hero always show and only the lower part is trimmed */
+.work-slide-img {
+    object-position: top center;
+}
+
+/* Live embedded site: render the real page at a fixed desktop width and
+   scale it down to fill the card, so it always shows the desktop layout */
+.work-slide-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1280px;
+    height: 1024px;            /* tall enough that the scaled frame fills the card height */
+    border: 0;
+    transform-origin: top left;
+    transform: scale(0.78125); /* 1000 / 1280 -> fits the 1000px-wide card */
+    pointer-events: none;      /* purely visual; click passes to slide -> opens site */
+    opacity: 0;                /* hidden until the live site has actually loaded */
+    transition: opacity 0.5s ease;
+}
+
+/* Fade the live site in once it loads */
+.work-slide-frame.loaded {
+    opacity: 1;
 }
 
 .work-slide[data-position="center"]:hover .work-slide-img {
@@ -3056,11 +2947,15 @@ textarea:-webkit-autofill:active {
     .work-slide[data-position="left"] {
         transform: translateX(-35vw) scale(0.5) translateZ(-300px);
     }
-    
+
     .work-slide[data-position="right"] {
         transform: translateX(35vw) scale(0.5) translateZ(-300px);
     }
-    
+
+    .work-slide-frame {
+        transform: scale(0.3516); /* 450 / 1280 */
+    }
+
     .work-project-title {
         font-size: 36px;
     }
@@ -3087,7 +2982,11 @@ textarea:-webkit-autofill:active {
         transform: translateX(0) scale(0.3) translateZ(-400px);
         opacity: 0;
     }
-    
+
+    .work-slide-frame {
+        transform: scale(0.2734); /* 350 / 1280 */
+    }
+
     .work-project-title {
         font-size: 24px;
     }

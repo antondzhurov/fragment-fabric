@@ -1,4 +1,29 @@
 // ===========================
+// Dynamic Logo Sizing
+// ===========================
+function resizeLogo() {
+    const navLeft = document.querySelector('.nav-left');
+    const contactBtn = document.querySelector('.nav-contact-btn');
+    const logoLines = document.querySelectorAll('.logo-line');
+    if (!navLeft || !contactBtn || !logoLines.length) return;
+
+    const navHeight = navLeft.offsetHeight;
+    const contactHeight = contactBtn.offsetHeight;
+    const paddingTop = 30;
+    const gap = 40; // gap between logo lines + extra breathing room
+    const availableHeight = navHeight - paddingTop - contactHeight - gap;
+    // FRAGMENT=8 + FABRIC=6 = 14 characters total, each ~1.15em tall in upright mode
+    const fontSize = Math.floor(availableHeight / (14 * 1.15));
+    const clamped = Math.max(14, Math.min(fontSize, 50));
+    logoLines.forEach(line => {
+        line.style.fontSize = clamped + 'px';
+    });
+}
+
+window.addEventListener('load', resizeLogo);
+window.addEventListener('resize', resizeLogo);
+
+// ===========================
 // Advanced Cursor Effect
 // ===========================
 const cursor = document.querySelector('.cursor');
@@ -742,7 +767,7 @@ if (workOverlay && workClose) {
 
 // Project data with background colors - matching 28k.studio style
 const projects = [
-    { title: 'ESPN', subtitle: 'Carlos Alcaraz', type: 'Website', year: '2023', bgColor: '#3A5458' },
+    { title: 'INVOICESCAN', subtitle: 'invoicescan.eu', type: 'Website', year: '2024', bgColor: '#3A5458', url: 'https://invoicescan.eu/' },
     { title: 'NIKE', subtitle: 'Air Max Campaign', type: 'Brand', year: '2024', bgColor: '#1F1F1F' },
     { title: 'SPOTIFY', subtitle: 'Year in Music', type: 'Interactive', year: '2024', bgColor: '#C9ADA7' },
     { title: 'APPLE', subtitle: 'Product Launch', type: 'Motion', year: '2025', bgColor: '#FDFDF9' },
@@ -771,6 +796,16 @@ if (workBtn && workOverlay) {
     const hudElements = workOverlay.querySelectorAll('.work-date-label, .work-date-copy, .work-date, .work-day');
     const closeButtonLines = workOverlay.querySelectorAll('.pa-close svg line');
     const transitionContainer = document.getElementById('workTransitionContainer');
+
+    // Live site embeds: only load the iframe when the page is served over
+    // http(s). On file:// the embedded app can't render correctly, so we keep
+    // the poster screenshot instead of showing a broken/grey frame.
+    workOverlay.querySelectorAll('.work-slide-frame[data-src]').forEach((frame) => {
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+            frame.addEventListener('load', () => frame.classList.add('loaded'));
+            frame.src = frame.dataset.src;
+        }
+    });
 
     // Function to create dynamic transition elements on scroll
     function createTransitionElements() {
@@ -935,9 +970,17 @@ if (workBtn && workOverlay) {
             
             if (index === currentIndex) {
                 slide.setAttribute('data-position', 'center');
-                slideImage.setAttribute('data-title', projects[currentIndex].title);
+                // Don't overlay the title text on real site screenshots (projects with a url)
+                if (projects[currentIndex].url) {
+                    slideImage.removeAttribute('data-title');
+                    slide.style.cursor = 'pointer';
+                } else {
+                    slideImage.setAttribute('data-title', projects[currentIndex].title);
+                    slide.style.cursor = '';
+                }
             } else {
                 slideImage.removeAttribute('data-title');
+                slide.style.cursor = '';
                 if (index === (currentIndex - 1 + slides.length) % slides.length) {
                     slide.setAttribute('data-position', 'left');
                 } else if (index === (currentIndex + 1) % slides.length) {
@@ -992,17 +1035,37 @@ if (workBtn && workOverlay) {
             paBg.style.backgroundColor = project.bgColor;
         }
         
-        // Set default text colors (dark text on light background)
-        projectTitle.style.setProperty('color', '#333', 'important');
-        projectSubtitle.style.setProperty('color', 'rgba(51, 51, 51, 0.6)', 'important');
-        projectType.style.setProperty('color', '#333', 'important');
-        projectYear.style.setProperty('color', 'rgba(51, 51, 51, 0.6)', 'important');
+        // Pick readable text colors based on how dark the background is
+        const isDarkBg = (hex) => {
+            if (!hex) return false;
+            const c = hex.replace('#', '');
+            const r = parseInt(c.substring(0, 2), 16);
+            const g = parseInt(c.substring(2, 4), 16);
+            const b = parseInt(c.substring(4, 6), 16);
+            // Perceived luminance (0 = black, 255 = white)
+            return (0.299 * r + 0.587 * g + 0.114 * b) < 140;
+        };
+        const dark = isDarkBg(project.bgColor);
+        const mainColor = dark ? '#f5f5f5' : '#333';
+        const mutedColor = dark ? 'rgba(245, 245, 245, 0.6)' : 'rgba(51, 51, 51, 0.6)';
+
+        projectTitle.style.setProperty('color', mainColor, 'important');
+        projectSubtitle.style.setProperty('color', mutedColor, 'important');
+        projectType.style.setProperty('color', mainColor, 'important');
+        projectYear.style.setProperty('color', mutedColor, 'important');
         hudElements.forEach(el => {
-            el.style.setProperty('color', '#333', 'important');
+            el.style.setProperty('color', mainColor, 'important');
         });
         closeButtonLines.forEach(line => {
-            line.setAttribute('stroke', '#333');
+            line.setAttribute('stroke', mainColor);
         });
+        if (counterCurrent) {
+            counterCurrent.style.setProperty('color', mainColor, 'important');
+        }
+        const counterSeparator = workOverlay.querySelector('.work-counter-separator');
+        const counterTotal = workOverlay.querySelector('.work-counter-total');
+        if (counterSeparator) counterSeparator.style.setProperty('color', mutedColor, 'important');
+        if (counterTotal) counterTotal.style.setProperty('color', mutedColor, 'important');
     }
 
     // Smooth momentum-based wheel navigation
@@ -1067,6 +1130,17 @@ if (workBtn && workOverlay) {
     });
 
     // Open Work overlay
+    // Open the project's URL when its centered slide is clicked
+    slides.forEach((slide, index) => {
+        slide.addEventListener('click', () => {
+            if (index !== currentIndex) return;
+            const url = projects[currentIndex] && projects[currentIndex].url;
+            if (url) {
+                window.open(url, '_blank', 'noopener');
+            }
+        });
+    });
+
     workBtn.addEventListener('click', (e) => {
         e.preventDefault();
         workOverlay.classList.add('active');
@@ -1220,10 +1294,10 @@ const anubisImage = document.getElementById('anubisImage');
 const anubisContainer = document.querySelector('.anubis-container');
 
 if (anubisImage && anubisContainer) {
-    let currentScale = 4;
-    let targetScale = 6;
-    const minScale = 2;
-    const maxScale = 18;
+    let currentScale = 15;
+    let targetScale = 15;
+    const minScale = 5;
+    const maxScale = 15;
     const zoomSpeed = 0.01;
     
     // Smooth animation loop
