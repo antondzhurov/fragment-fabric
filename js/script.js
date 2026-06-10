@@ -1,4 +1,66 @@
 // ===========================
+// Preloader / Loading Screen
+// Waits for the hero background video to buffer, showing real progress,
+// then reveals the site. Has backstops so it never hangs.
+// ===========================
+(function initPreloader() {
+    const preloader = document.getElementById('preloader');
+    if (!preloader) return;
+    const numEl = document.getElementById('preloaderNum');
+    const fill = preloader.querySelector('.preloader-bar-fill');
+    const video = document.querySelector('.hero-video');
+    let done = false;
+    let displayed = 0;
+
+    function setPercent(p) {
+        p = Math.max(0, Math.min(100, Math.round(p)));
+        if (numEl) numEl.textContent = p;
+        if (fill) fill.style.width = p + '%';
+    }
+
+    function bufferedFraction() {
+        if (!video || !video.duration || !isFinite(video.duration)) return 0;
+        try {
+            if (video.buffered && video.buffered.length) {
+                return Math.min(1, video.buffered.end(video.buffered.length - 1) / video.duration);
+            }
+        } catch (e) {}
+        return 0;
+    }
+
+    function finish() {
+        if (done) return;
+        done = true;
+        setPercent(100);
+        setTimeout(() => {
+            preloader.classList.add('preloader-hidden');
+            document.body.classList.add('loaded');
+            if (video) { try { video.currentTime = 0; video.play(); } catch (e) {} }
+        }, 400);
+    }
+
+    // Smoothly reflect real buffered progress; finish when (almost) fully loaded
+    const ticker = setInterval(() => {
+        if (done) { clearInterval(ticker); return; }
+        const target = Math.round(bufferedFraction() * 100);
+        if (target > displayed) displayed = Math.min(target, 99);
+        setPercent(displayed);
+        if (bufferedFraction() >= 0.995) finish();
+    }, 120);
+
+    if (video) {
+        video.addEventListener('canplaythrough', finish, { once: true });
+        video.addEventListener('error', finish, { once: true }); // don't hang on a bad/missing video
+        if (video.readyState >= 4) finish();
+    } else {
+        finish();
+    }
+
+    // Hard cap so the loader never hangs (e.g. very slow connection / blocked video)
+    setTimeout(finish, 25000);
+})();
+
+// ===========================
 // Dynamic Logo Sizing
 // ===========================
 function resizeLogo() {

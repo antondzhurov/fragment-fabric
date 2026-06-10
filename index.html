@@ -7,6 +7,15 @@
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+    <!-- Preloader / Loading Screen (waits for hero video to buffer) -->
+    <div id="preloader">
+        <div class="preloader-inner">
+            <div class="preloader-brand">FRAGMENT FABRIC</div>
+            <div class="preloader-bar"><span class="preloader-bar-fill"></span></div>
+            <div class="preloader-percent"><span id="preloaderNum">0</span><span class="preloader-pct">%</span></div>
+        </div>
+    </div>
+
     <!-- Background Music -->
     <audio id="bgMusic" autoplay loop>
         <source src="r-b-calming-piano-sad-melody-quiet-loop_77bpm_E_minor.wav" type="audio/wav">
@@ -325,6 +334,10 @@
     <!-- Hero Section -->
     <section id="home" class="hero">
         <div class="hero-background">
+            <video class="hero-video" autoplay muted loop playsinline preload="auto">
+                <source src="DJI_0022.mp4" type="video/mp4">
+            </video>
+            <div class="hero-video-overlay"></div>
             <div class="hero-gradient"></div>
         </div>
         <!-- Anubis Image with Scroll Zoom -->
@@ -332,17 +345,13 @@
             <img src="images/anubis-web3.png" alt="Anubis Web3" class="anubis-image" id="anubisImage">
         </div>
         <div class="hero-content">
+            <p class="hero-eyebrow">A Creative Studio</p>
             <h1 class="hero-title" data-splitting>
                 <span class="line"><span class="word">Creating Visual</span></span>
                 <span class="line"><span class="word">Stories That</span></span>
                 <span class="line"><span class="word">Inspire</span></span>
             </h1>
-            <h1 class="hero-title-outline" aria-hidden="true">
-                <span class="line"><span class="word">Creating Visual</span></span>
-                <span class="line"><span class="word">Stories That</span></span>
-                <span class="line"><span class="word">Inspire</span></span>
-            </h1>
-            <p class="hero-subtitle reveal-text">Creative Studio / Motion Design / 3D Visualization</p>
+            <p class="hero-subtitle reveal-text">Motion Design / 3D Visualization / Branding</p>
         </div>
     </section>
 
@@ -479,6 +488,29 @@
             </div>
         </div>
     </footer>
+
+    <!-- 28k-style bottom meta row (body-level so it stacks above the giant logo) -->
+    <div class="hero-meta">
+        <div class="hero-meta-col hero-meta-location">
+            <span class="hero-meta-label">Locations</span>
+            <div class="hero-loc-wrap">
+                <span class="hero-meta-value hero-loc-short">Kazanlak, BG</span>
+                <div class="hero-loc-full">
+                    <span class="hero-meta-value">6100, Georgi Benkovski 6 str</span>
+                    <span class="hero-meta-value">Kazanlak, Bulgaria</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-meta-col hero-meta-services">
+            <span class="hero-meta-label">Services</span>
+            <div class="hero-meta-list">
+                <span class="hero-meta-value">Motion Design</span>
+                <span class="hero-meta-value">3D Visualization</span>
+                <span class="hero-meta-value">Branding</span>
+                <span class="hero-meta-value">Creative Direction</span>
+            </div>
+        </div>
+    </div>
 
     <script src="js/script.js"></script>
 </body>

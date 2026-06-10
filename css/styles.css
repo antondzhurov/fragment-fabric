@@ -3198,3 +3198,323 @@ textarea:-webkit-autofill:active {
         animation: none;
     }
 }
+
+/* ============================================================
+   28K.STUDIO-STYLE HOMEPAGE OVERRIDES
+   (homepage hero only — overlays/buttons functionality untouched)
+   ============================================================ */
+
+/* --- Dark abstract texture background (replaces Anubis) --- */
+.anubis-container { display: none !important; }
+
+.hero-background {
+    /* pinned to the viewport so the video background is always visible
+       behind the fixed-position logo / nav / text */
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 0 !important;
+    background:
+        radial-gradient(130% 85% at 72% 8%, rgba(74, 82, 104, 0.45) 0%, transparent 55%),
+        radial-gradient(120% 100% at 12% 105%, rgba(26, 30, 40, 0.95) 0%, transparent 60%),
+        radial-gradient(80% 60% at 90% 95%, rgba(46, 52, 66, 0.35) 0%, transparent 60%),
+        linear-gradient(160deg, #0b0c10 0%, #15171f 48%, #090a0d 100%);
+}
+
+/* faint diagonal accent line like 28k */
+.hero::after {
+    content: '';
+    position: absolute;
+    top: 55%;
+    left: 8%;
+    width: 55%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+    transform: rotate(-14deg);
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* --- Giant left wordmark logo --- */
+.nav-left {
+    justify-content: flex-start !important;
+    padding-top: 12px !important;
+    left: 40px !important;
+}
+.nav-spacer { display: none !important; }
+/* FRAGMENT and FABRIC as two side-by-side vertical columns -> can be giant */
+.logo-text-vertical {
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: clamp(10px, 1.6vw, 30px) !important;
+}
+.logo-line {
+    /* GIANT - sized by viewport HEIGHT so each 8/6-letter column fills the height
+       without clipping (vertical upright letters take ~1.34x their font-size each) */
+    font-size: clamp(30px, 8.8vh, 150px) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0 !important;
+    line-height: 0.9 !important;
+}
+/* "creative studio" label removed from the logo */
+.logo-subtitle { display: none !important; }
+
+/* --- Work / Studio as top nav text links with circle markers --- */
+.nav-menu {
+    left: 0 !important;
+    right: 0 !important;
+    top: 34px !important;
+    bottom: auto !important;
+    width: 100% !important;
+    flex-direction: row !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    gap: 0 !important;
+    padding: 0 60px !important;
+    margin-top: 0 !important;
+}
+.nav-work-btn {
+    position: absolute !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    margin: 0 !important;
+}
+.nav-studio-btn { margin: 0 !important; }
+
+.nav-side-btn {
+    flex-direction: row !important;
+    align-items: center !important;
+    background: transparent !important;
+    color: #ffffff !important;
+    padding: 8px 4px !important;
+    gap: 12px !important;
+}
+.nav-side-btn span {
+    writing-mode: horizontal-tb !important;
+    text-orientation: mixed !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    letter-spacing: 1.5px !important;
+    text-transform: capitalize !important;
+}
+.nav-side-btn::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 50%;
+    display: inline-block;
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
+.nav-side-btn:hover {
+    background: transparent !important;
+}
+/* hover slides the button (Studio moves left; Work keeps its -50% centering) */
+.nav-studio-btn:hover { transform: translateX(-8px) !important; }
+.nav-work-btn:hover { transform: translateX(calc(-50% - 8px)) !important; }
+.nav-side-btn:hover::before {
+    background: #f5b946;
+    border-color: #f5b946;
+}
+
+/* --- Contact as round arrow button bottom-right --- */
+.nav-contact-btn {
+    position: fixed !important;
+    right: 50px !important;
+    bottom: 38px !important;
+    top: auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    background: transparent !important;
+    color: #ffffff !important;
+    padding: 0 !important;
+    gap: 16px !important;
+    z-index: 10001 !important;
+}
+.nav-contact-btn span {
+    writing-mode: horizontal-tb !important;
+    text-orientation: mixed !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    letter-spacing: 2px !important;
+    color: #ffffff !important;
+}
+.nav-contact-btn svg {
+    display: block !important;
+    width: 62px !important;
+    height: 62px !important;
+    padding: 18px !important;
+    border-radius: 50% !important;
+    background: #f5b946 !important;
+    stroke: #0a0a0a !important;
+    transform: rotate(-45deg) !important;
+    box-sizing: border-box !important;
+    transition: transform 0.4s cubic-bezier(0.23,1,0.32,1) !important;
+}
+/* hover slides the contact button too */
+.nav-contact-btn:hover {
+    background: transparent !important;
+    transform: translateX(-8px) !important;
+}
+.nav-contact-btn:hover svg {
+    transform: rotate(-45deg) scale(1.08) !important;
+}
+
+/* --- Hero text: small, top-right (28k style) --- */
+.hero-content {
+    top: 120px !important;
+    right: 60px !important;
+    transform: none !important;
+    max-width: 480px !important;
+}
+.hero-eyebrow {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 14px;
+}
+.hero-title {
+    font-size: clamp(30px, 3.4vw, 52px) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -1px !important;
+    margin-bottom: 18px !important;
+    clip-path: none !important;
+}
+.hero-subtitle {
+    font-size: 12px !important;
+    letter-spacing: 2px !important;
+    color: rgba(255, 255, 255, 0.5) !important;
+    margin-bottom: 0 !important;
+}
+
+/* --- Bottom meta row: Locations / Services --- */
+.hero-meta {
+    position: fixed;
+    left: 170px;
+    right: 60px;
+    bottom: 40px;
+    display: flex;
+    align-items: flex-end; /* columns bottom-align so Locations grows upward on hover */
+    gap: 90px;
+    z-index: 10002;        /* above the giant logo / nav so Locations stays hoverable */
+    pointer-events: none;
+}
+.hero-meta-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.hero-meta-services { margin-left: 16%; }
+.hero-meta-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.4);
+}
+.hero-meta-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.hero-meta-value {
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+/* Hero background video + readability scrim */
+.hero-video {
+    z-index: 1 !important;
+}
+.hero-video-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, rgba(8,9,12,0.72) 0%, rgba(8,9,12,0.25) 45%, rgba(8,9,12,0.55) 100%),
+        linear-gradient(180deg, rgba(8,9,12,0.40) 0%, transparent 35%, rgba(8,9,12,0.50) 100%);
+}
+
+/* ============================================================
+   PRELOADER / LOADING SCREEN (waits for hero video to buffer)
+   ============================================================ */
+#preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    background: #0a0a0a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#preloader.preloader-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+.preloader-inner {
+    width: min(80vw, 520px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+}
+.preloader-brand {
+    font-size: clamp(18px, 3vw, 30px);
+    font-weight: 800;
+    letter-spacing: 6px;
+    color: #ffffff;
+    text-transform: uppercase;
+    text-align: center;
+}
+.preloader-bar {
+    width: 100%;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+.preloader-bar-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: #f5b946;
+    transition: width 0.25s ease;
+}
+.preloader-percent {
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 500;
+}
+
+/* Locations hover -> reveal full address (no layout shift) */
+.hero-meta-location {
+    pointer-events: auto;
+    cursor: pointer;
+    position: relative;
+    z-index: 10002; /* above the giant logo box so it stays hoverable */
+    width: 270px;   /* fixed width so revealing the full address doesn't push Services */
+}
+.hero-loc-short {
+    display: block;
+}
+.hero-loc-full {
+    display: none;
+    flex-direction: column;
+    gap: 3px;
+    white-space: nowrap;
+    animation: locFadeIn 0.3s ease both;
+}
+@keyframes locFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+/* clean swap: short hides, full address shows (column grows upward) */
+.hero-meta-location:hover .hero-loc-short { display: none; }
+.hero-meta-location:hover .hero-loc-full { display: flex; }
