@@ -69,17 +69,18 @@
     const grid = document.getElementById('videoGrid');
     if (!grid) return;
     const TILE = 352; // target tile size in px (large chunky tiles)
-    // Left side (behind the logo): dark colours only, but reveals the video.
-    const COLORS_LEFT = ['#1F1F1F', '#3A5458', '#15171f', '#101216', '#0e1116'];
-    // Right side (behind the text): only dark colours, solid (no video reveal).
-    const COLORS_DARK = ['#1F1F1F', '#3A5458', '#15171f', '#101216'];
-    const SPLIT = 0.5; // fraction of width: left of this = effect zone, right = dark
+    // Tile palette (used across the whole grid)
+    const PALETTE = ['#ff8a65', '#ffd54f', '#4db6ac', '#263238', '#fafafa'];
+    const DARK = '#263238'; // readable panel colour for settled elements
+    const SPLIT = 0.5; // fraction of width: left of this = reveal zone
     let tiles = [];
     let leftTiles = []; // indices eligible to reveal the video
+    let cols = 0, rows = 0;
+    let settled = false;
 
     function build() {
-        const cols = Math.ceil(window.innerWidth / TILE);
-        const rows = Math.ceil(window.innerHeight / TILE);
+        cols = Math.ceil(window.innerWidth / TILE);
+        rows = Math.ceil(window.innerHeight / TILE);
         grid.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
         grid.style.gridTemplateRows = 'repeat(' + rows + ', 1fr)';
         grid.innerHTML = '';
@@ -95,19 +96,13 @@
 
             const t = document.createElement('div');
             t.className = 'grid-tile';
+            t.style.backgroundColor = PALETTE[Math.floor(Math.random() * PALETTE.length)];
             if (isLeft) {
-                t.style.backgroundColor = COLORS_LEFT[Math.floor(Math.random() * COLORS_LEFT.length)];
                 // ~25% fully solid colour blocks, the rest medium/translucent
-                t.dataset.base = Math.random() < 0.25 ? '1' : (0.45 + Math.random() * 0.35).toFixed(2);
+                t.dataset.base = Math.random() < 0.4 ? '1' : (0.45 + Math.random() * 0.35).toFixed(2);
                 leftTiles.push(i);
             } else {
-                // right side: mostly dark, with occasional light accents — but only in the
-                // lower area so they never land behind the top-right hero text
-                const light = yFrac > 0.5 && Math.random() < 0.22;
-                t.style.backgroundColor = light
-                    ? (Math.random() < 0.5 ? '#C9ADA7' : '#FDFDF9')
-                    : COLORS_DARK[Math.floor(Math.random() * COLORS_DARK.length)];
-                t.dataset.base = Math.random() < 0.25 ? '1' : (0.35 + Math.random() * 0.45).toFixed(2);
+                t.dataset.base = Math.random() < 0.4 ? '1' : (0.35 + Math.random() * 0.45).toFixed(2);
             }
             t.style.opacity = t.dataset.base;
             grid.appendChild(t);
@@ -129,14 +124,149 @@
         picked.forEach(i => { tiles[i].style.opacity = '0'; });
     }
 
+    let shuffleTimer = null;
+
+    function startShuffle() {
+        stopShuffle();
+        shuffle();
+        shuffleTimer = setInterval(shuffle, 2400);
+    }
+    function stopShuffle() {
+        if (shuffleTimer) { clearInterval(shuffleTimer); shuffleTimer = null; }
+    }
+
+    // --- Settle: when the video ends, place each UI element centred in a tile ---
+    function nearestTile(xFrac, yFrac, used) {
+        let best = -1, bestD = Infinity;
+        for (let i = 0; i < tiles.length; i++) {
+            if (used.has(i)) continue;
+            const col = i % cols, row = Math.floor(i / cols);
+            const tx = (col + 0.5) / cols, ty = (row + 0.5) / rows;
+            const d = (tx - xFrac) * (tx - xFrac) + (ty - yFrac) * (ty - yFrac);
+            if (d < bestD) { bestD = d; best = i; }
+        }
+        return best;
+    }
+
+    function isLightColor(color) {
+        // element.style.backgroundColor comes back as "rgb(r, g, b)"
+        const m = (color || '').match(/\d+/g);
+        if (!m || m.length < 3) return false;
+        const r = +m[0], g = +m[1], b = +m[2];
+        return (0.299 * r + 0.587 * g + 0.114 * b) > 150;
+    }
+
+    // element -> approximate target position (fraction of viewport)
+    function targetList() {
+        return [
+            { el: document.getElementById('n-work'),               x: 0.34, y: 0.10 },
+            { el: document.getElementById('n-ab'),                 x: 0.88, y: 0.10 },
+            { el: document.querySelector('.hero-meta-location'),   x: 0.12, y: 0.88 },
+            { el: document.querySelector('.hero-meta-services'),   x: 0.50, y: 0.88 },
+            { el: document.querySelector('.nav-contact-btn'),      x: 0.88, y: 0.88 }
+        ];
+    }
+
+    // place each element centred on a chosen tile (reused on resize)
+    function placeElements() {
+        // freeze the mosaic at its base state (no transparent reveals)
+        for (let i = 0; i < tiles.length; i++) tiles[i].style.opacity = tiles[i].dataset.base;
+
+        const used = new Set();
+        targetList().forEach(t => {
+            if (!t.el) return;
+            const idx = nearestTile(t.x, t.y, used);
+            if (idx < 0) return;
+            used.add(idx);
+            const tile = tiles[idx];
+            // if the chosen tile is light, darken it so the element stays readable
+            if (isLightColor(tile.style.backgroundColor || '')) {
+                tile.style.backgroundColor = DARK;
+            }
+            tile.style.opacity = '1'; // solid panel behind the element
+            tile.classList.add('grid-tile-host');
+
+            // centre the element on the tile via CSS vars (the .settled-el rule
+            // applies them with !important so the 28k layout rules can't win)
+            const r = tile.getBoundingClientRect();
+            const el = t.el;
+            el.style.setProperty('--sx', (r.left + r.width / 2) + 'px');
+            el.style.setProperty('--sy', (r.top + r.height / 2) + 'px');
+            el.classList.add('settled-el');
+        });
+
+        // Hero text -> centred inside the right-middle block (the two rightmost
+        // columns), vertically centred. Darken exactly those tiles so the text
+        // sits perfectly centred on its dark panel.
+        const hero = document.querySelector('.hero-content');
+        if (hero) {
+            const cStart = Math.max(0, cols - 2); // two rightmost columns
+            // horizontal centre of that column block
+            const blockLeft = (cStart / cols) * window.innerWidth;
+            const sx = (blockLeft + window.innerWidth) / 2;
+            const sy = window.innerHeight * 0.5;
+
+            hero.classList.add('settled-el', 'settled-hero');
+            hero.style.setProperty('--sx', sx + 'px');
+            hero.style.setProperty('--sy', sy + 'px');
+
+            // darken the right-column tiles that the text vertically overlaps
+            const hr = hero.getBoundingClientRect();
+            const top = sy - hr.height / 2, bot = sy + hr.height / 2;
+            for (let i = 0; i < tiles.length; i++) {
+                const c = i % cols;
+                if (c < cStart) continue;
+                const tr = tiles[i].getBoundingClientRect();
+                if (tr.bottom > top && tr.top < bot) {
+                    tiles[i].style.backgroundColor = DARK;
+                    tiles[i].style.opacity = '1';
+                    tiles[i].classList.add('grid-tile-host');
+                }
+            }
+        }
+    }
+
+    function settle() {
+        if (settled) return;
+        settled = true;
+        stopShuffle();
+        placeElements();
+        document.body.classList.add('hero-settled');
+    }
+
+    // --- expose the palette colour of the tile under the cursor (its own colour) ---
+    window.heroCursorColorAt = function (x, y) {
+        if (!tiles.length || !cols || !rows) return null;
+        const c = Math.min(cols - 1, Math.max(0, Math.floor(x / (window.innerWidth / cols))));
+        const r = Math.min(rows - 1, Math.max(0, Math.floor(y / (window.innerHeight / rows))));
+        const t = tiles[r * cols + c];
+        return t ? t.style.backgroundColor : null; // always a palette colour
+    };
+
     build();
-    shuffle();
-    setInterval(shuffle, 2400);
+    startShuffle();
+
+    const video = document.querySelector('.hero-video');
+    if (video) {
+        video.addEventListener('ended', settle, { once: true });
+    } else {
+        settle();
+    }
 
     let rt;
     window.addEventListener('resize', () => {
         clearTimeout(rt);
-        rt = setTimeout(() => { build(); shuffle(); }, 250);
+        rt = setTimeout(() => {
+            if (settled) {
+                // rebuild the grid for the new size, then re-place the elements
+                document.querySelectorAll('.grid-tile-host').forEach(h => h.classList.remove('grid-tile-host'));
+                build();
+                placeElements();
+            } else {
+                build();
+                shuffle();
+            }
+        }, 250);
     });
 })();
 
@@ -197,11 +327,25 @@ function animateCursor() {
     if (cursor && cursorFollower) {
         cursor.style.left = cursorX + 'px';
         cursor.style.top = cursorY + 'px';
-        
+
         cursorFollower.style.left = followerX + 'px';
         cursorFollower.style.top = followerY + 'px';
+
+        // tint the cursor with a palette colour from the tile under it
+        // (skip while an overlay is open so its own cursor style applies)
+        const inOverlay = document.querySelector('.pa.active, #contactOverlay.active');
+        if (inOverlay) {
+            cursor.style.backgroundColor = '';
+            cursorFollower.style.borderColor = '';
+        } else if (window.heroCursorColorAt) {
+            const col = window.heroCursorColorAt(mouseX, mouseY);
+            if (col) {
+                cursor.style.backgroundColor = col;
+                cursorFollower.style.borderColor = col;
+            }
+        }
     }
-    
+
     requestAnimationFrame(animateCursor);
 }
 

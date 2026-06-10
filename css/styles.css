@@ -94,8 +94,8 @@ body {
     border-radius: 50%;
     pointer-events: none;
     z-index: 99999;
-    mix-blend-mode: difference;
-    transition: transform 0.15s ease;
+    mix-blend-mode: normal;
+    transition: transform 0.15s ease, background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .cursor {
@@ -103,6 +103,8 @@ body {
     height: 12px;
     background-color: #ffffff;
     transform: translate(-50%, -50%);
+    /* double ring keeps the cursor visible on any tile colour */
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 0 0 3px rgba(0, 0, 0, 0.35);
 }
 
 .cursor-follower {
@@ -3533,4 +3535,60 @@ textarea:-webkit-autofill:active {
 .grid-tile {
     transition: opacity 1.3s ease;
     will-change: opacity;
+}
+
+/* ============================================================
+   HERO "SETTLE" SEQUENCE
+   During the video the Locations/Services/buttons are hidden;
+   when the video ends they fade in, each centred on a grid tile.
+   ============================================================ */
+body:not(.hero-settled) .hero-meta-location,
+body:not(.hero-settled) .hero-meta-services,
+body:not(.hero-settled) .hero-content,
+body:not(.hero-settled) #n-work,
+body:not(.hero-settled) #n-ab,
+body:not(.hero-settled) .nav-contact-btn {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* hero text settles centred inside the right-middle tile block */
+.settled-hero {
+    text-align: center !important;
+}
+
+/* elements placed into tiles — centred on the tile via --sx/--sy.
+   !important here beats the 28k layout rules (left:50%, right/bottom, transform). */
+.settled-el {
+    position: fixed !important;
+    left: var(--sx) !important;
+    top: var(--sy) !important;
+    right: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 10003 !important;
+    transition: opacity 0.7s ease,
+                left 0.7s cubic-bezier(0.23, 1, 0.32, 1),
+                top 0.7s cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+/* keep centred transform on hover (don't let the slide-hover break centring) */
+.settled-el.nav-side-btn:hover,
+.settled-el.nav-contact-btn:hover {
+    transform: translate(-50%, -50%) scale(1.06) !important;
+}
+
+/* centre the text content of settled meta columns inside their tile */
+.settled-el.hero-meta-col {
+    align-items: center;
+    text-align: center;
+}
+.settled-el .hero-loc-wrap,
+.settled-el .hero-meta-list {
+    align-items: center;
+    text-align: center;
+}
+.settled-el .hero-loc-full {
+    align-items: center;
 }
