@@ -79,8 +79,9 @@
     let settled = false;
 
     function build() {
-        cols = Math.ceil(window.innerWidth / TILE);
-        rows = Math.ceil(window.innerHeight / TILE);
+        // at least 10 columns and 6 rows on any resolution (more on large screens)
+        cols = Math.max(10, Math.ceil(window.innerWidth / TILE));
+        rows = Math.max(6, Math.ceil(window.innerHeight / TILE));
         grid.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
         grid.style.gridTemplateRows = 'repeat(' + rows + ', 1fr)';
         grid.innerHTML = '';
@@ -107,6 +108,51 @@
             t.style.opacity = t.dataset.base;
             grid.appendChild(t);
             tiles.push(t);
+        }
+        placeLogo();
+        positionLangSwitch();
+    }
+
+    // centre the language switch inside the top-right grid tile
+    function positionLangSwitch() {
+        const ls = document.getElementById('langSwitch');
+        if (!ls || !tiles.length) return;
+        const t = tiles[cols - 1]; // top row, last column
+        if (!t) return;
+        const r = t.getBoundingClientRect();
+        ls.style.left = (r.left + r.width / 2) + 'px';
+        ls.style.top = (r.top + r.height / 2) + 'px';
+        ls.style.right = 'auto';
+        ls.style.transform = 'translate(-50%, -50%)';
+    }
+
+    // position the 4 logo groups, each centred in a left-column tile (rows 0-3)
+    // (the tiles stay random/animated during the video; darkened only on settle)
+    function placeLogo() {
+        const groups = document.querySelectorAll('.logo-group');
+        if (!groups.length || !tiles.length) return;
+        groups.forEach((g, k) => {
+            const t = tiles[k * cols]; // column 0, row k
+            if (!t) { g.style.display = 'none'; return; }
+            g.style.display = 'grid';
+            const r = t.getBoundingClientRect();
+            g.style.left = r.left + 'px';
+            g.style.top = r.top + 'px';
+            g.style.width = r.width + 'px';
+            g.style.height = r.height + 'px';
+            g.style.fontSize = Math.round(r.height * 0.34) + 'px';
+        });
+    }
+
+    // darken the tiles behind the logo so the white letters read (used on settle)
+    function darkenLogoTiles() {
+        const groups = document.querySelectorAll('.logo-group');
+        for (let k = 0; k < groups.length; k++) {
+            const t = tiles[k * cols];
+            if (!t) continue;
+            t.style.backgroundColor = DARK;
+            t.style.opacity = '1';
+            t.dataset.base = '1';
         }
     }
 
@@ -162,9 +208,31 @@
             { el: document.getElementById('n-work'),               x: 0.34, y: 0.10 },
             { el: document.getElementById('n-ab'),                 x: 0.88, y: 0.10 },
             { el: document.querySelector('.hero-meta-location'),   x: 0.12, y: 0.88 },
-            { el: document.querySelector('.hero-meta-services'),   x: 0.50, y: 0.88 },
             { el: document.querySelector('.nav-contact-btn'),      x: 0.88, y: 0.88 }
         ];
+    }
+
+    // approximate target for each service NAME tile (media fills the tile to the right).
+    // spread across different columns AND rows so the services don't stack together.
+    const SVC_POS = [
+        { x: 0.22, y: 0.24 },
+        { x: 0.44, y: 0.44 },
+        { x: 0.22, y: 0.64 },
+        { x: 0.44, y: 0.84 }
+    ];
+
+    // nearest free tile whose RIGHT neighbour is also free (name in i, media in i+1)
+    function nearestPair(xFrac, yFrac, used) {
+        let best = -1, bd = Infinity;
+        for (let i = 0; i < tiles.length; i++) {
+            const col = i % cols;
+            if (col >= cols - 1) continue;          // need a right neighbour
+            if (used.has(i) || used.has(i + 1)) continue;
+            const tx = (col + 0.5) / cols, ty = (Math.floor(i / cols) + 0.5) / rows;
+            const d = (tx - xFrac) * (tx - xFrac) + (ty - yFrac) * (ty - yFrac);
+            if (d < bd) { bd = d; best = i; }
+        }
+        return best;
     }
 
     // place each element centred on a chosen tile (reused on resize)
@@ -221,9 +289,76 @@
                     tiles[i].style.backgroundColor = DARK;
                     tiles[i].style.opacity = '1';
                     tiles[i].classList.add('grid-tile-host');
+                    used.add(i); // keep services off the hero-text tiles
                 }
             }
         }
+
+        // Services: the NAME sits centred in a tile, its MEDIA fills the tile to the right
+        const svcNames = document.querySelectorAll('.hero-service');
+        const svcMedia = document.querySelectorAll('.svc-media');
+        svcNames.forEach((nameEl, i) => {
+            const p = SVC_POS[i % SVC_POS.length];
+            const idx = nearestPair(p.x, p.y, used);
+            if (idx < 0) return;
+            used.add(idx); used.add(idx + 1);
+
+            // name tile (darkened for readability)
+            const nameTile = tiles[idx];
+            nameTile.style.backgroundColor = DARK;
+            nameTile.style.opacity = '1';
+            nameTile.classList.add('grid-tile-host');
+            const nr = nameTile.getBoundingClientRect();
+            nameEl.style.setProperty('--sx', (nr.left + nr.width / 2) + 'px');
+            nameEl.style.setProperty('--sy', (nr.top + nr.height / 2) + 'px');
+            nameEl.classList.add('settled-el');
+
+            // media fills the right-neighbour tile (1 square by default)
+            const media = svcMedia[i];
+            const mediaTile = tiles[idx + 1];
+            if (media && mediaTile) {
+                mediaTile.classList.add('grid-tile-host');
+                const mr = mediaTile.getBoundingClientRect();
+                media.classList.remove('svc-media-expanded');
+                media.style.left = mr.left + 'px';
+                media.style.top = mr.top + 'px';
+                media.style.width = mr.width + 'px';
+                media.style.height = mr.height + 'px';
+                media.dataset.bx = mr.left;
+                media.dataset.by = mr.top;
+                media.dataset.bw = mr.width;
+                media.dataset.bh = mr.height;
+
+                // hover -> grid-aligned 3x2 block (6 tiles) containing the media
+                const mc = (idx + 1) % cols, mrow = Math.floor((idx + 1) / cols);
+                const eCol = Math.max(0, Math.min(mc, cols - 3));
+                const eRow = Math.max(0, Math.min((mrow + 1 < rows) ? mrow : mrow - 1, rows - 2));
+                const tl = tiles[eRow * cols + eCol];
+                const br = tiles[(eRow + 1) * cols + (eCol + 2)];
+                if (tl && br) {
+                    const tr = tl.getBoundingClientRect(), brr = br.getBoundingClientRect();
+                    media.dataset.ex = tr.left;
+                    media.dataset.ey = tr.top;
+                    media.dataset.ew = brr.right - tr.left;
+                    media.dataset.eh = brr.bottom - tr.top;
+                }
+                if (window.scaleSvcFrame) window.scaleSvcFrame(media); // fit live-site iframe
+
+                // pre-compute the 2-tile info-panel rect (the name tile + its left
+                // neighbour) shown beside the clean 6-tile media on hover
+                {
+                    const nameCol = idx % cols;
+                    const leftIdx = (nameCol >= 1) ? idx - 1 : idx;
+                    const t1 = tiles[leftIdx].getBoundingClientRect();
+                    const t2 = nameTile.getBoundingClientRect();
+                    media.dataset.ix = t1.left;
+                    media.dataset.iy = t1.top;
+                    media.dataset.iw = t2.right - t1.left;
+                    media.dataset.ih = t1.height;
+                }
+                media.classList.add('svc-media-shown');
+            }
+        });
     }
 
     function settle() {
@@ -231,6 +366,7 @@
         settled = true;
         stopShuffle();
         placeElements();
+        darkenLogoTiles();
         document.body.classList.add('hero-settled');
     }
 
@@ -241,6 +377,30 @@
         const r = Math.min(rows - 1, Math.max(0, Math.floor(y / (window.innerHeight / rows))));
         const t = tiles[r * cols + c];
         return t ? t.style.backgroundColor : null; // always a palette colour
+    };
+
+    // highlight (light) the grid squares behind an element, restoring on leave
+    window.heroHighlight = function (el, on) {
+        if (!tiles.length || !el) return;
+        const r = el.getBoundingClientRect();
+        for (let i = 0; i < tiles.length; i++) {
+            const t = tiles[i];
+            const tr = t.getBoundingClientRect();
+            if (!(tr.right > r.left && tr.left < r.right && tr.bottom > r.top && tr.top < r.bottom)) continue;
+            if (on) {
+                if (t.dataset.prevBg === undefined) {
+                    t.dataset.prevBg = t.style.backgroundColor;
+                    t.dataset.prevOp = t.style.opacity;
+                }
+                t.style.backgroundColor = '#fafafa';
+                t.style.opacity = '1';
+            } else if (t.dataset.prevBg !== undefined) {
+                t.style.backgroundColor = t.dataset.prevBg;
+                t.style.opacity = t.dataset.prevOp;
+                delete t.dataset.prevBg;
+                delete t.dataset.prevOp;
+            }
+        }
     };
 
     build();
@@ -262,11 +422,249 @@
                 document.querySelectorAll('.grid-tile-host').forEach(h => h.classList.remove('grid-tile-host'));
                 build();
                 placeElements();
+                darkenLogoTiles();
             } else {
                 build();
                 shuffle();
             }
         }, 250);
+    });
+})();
+
+// ===========================
+// Language switch (EN / BG)
+// ===========================
+(function initLang() {
+    const sw = document.getElementById('langSwitch');
+    if (!sw) return;
+    const apply = (lang) => {
+        document.querySelectorAll('[data-' + lang + ']').forEach(el => {
+            const val = el.getAttribute('data-' + lang);
+            if (val != null) el.textContent = val;
+        });
+        sw.querySelectorAll('.lang-opt').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+        document.documentElement.lang = lang;
+        try { localStorage.setItem('lang', lang); } catch (e) {}
+    };
+    sw.querySelectorAll('.lang-opt').forEach(b => {
+        b.addEventListener('click', () => apply(b.dataset.lang));
+    });
+    let saved = 'en';
+    try { saved = localStorage.getItem('lang') || 'en'; } catch (e) {}
+    if (saved === 'bg') apply('bg');
+})();
+
+// ===========================
+// Nav elements: hovering WORK / STUDIO / CONTACT / LOCATIONS lights up the
+// grid squares behind them (the text turns dark via CSS).
+// ===========================
+(function initNavTileHighlight() {
+    const sels = ['#n-work', '#n-ab', '.nav-contact-btn', '.hero-meta-location', '#langSwitch'];
+    sels.forEach(sel => {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        el.addEventListener('mouseenter', () => { if (window.heroHighlight) window.heroHighlight(el, true); });
+        el.addEventListener('mouseleave', () => { if (window.heroHighlight) window.heroHighlight(el, false); });
+    });
+})();
+
+// ===========================
+// Service media — each service scrolls through its own set of Work projects
+// (distributed by theme). Hover expands to a clean 6-tile block, shows the
+// project info panel, lets you scroll the projects and click through to the site.
+// ===========================
+(function initServiceMedia() {
+    const medias = document.querySelectorAll('.svc-media');
+    if (!medias.length) return;
+    const svcInfo = document.getElementById('svcInfo');
+    const svcNames = document.querySelectorAll('.hero-service');
+
+    const U = id => 'https://images.unsplash.com/photo-' + id + '?w=1200&h=800&fit=crop&q=80';
+    const V = f => encodeURI('public/Motion desing/' + f);
+
+    // Work projects split across the services by theme (Motion keeps the real videos)
+    const SERVICES = [
+        [ // Branding
+            { t: 'NIKE',   s: 'Air Max Campaign', ty: 'Brand',      y: '2024', img: U('1542291026-7eec264c27ff') },
+            { t: 'GOOGLE', s: 'Pixel Campaign',   ty: 'Commercial', y: '2025', img: U('1573804633927-bfcbcd909acd') },
+            { t: 'AMAZON', s: 'Prime Day',        ty: 'Campaign',   y: '2025', img: U('1523474253046-8cd2748b5fd2') }
+        ],
+        [ // Motion Design
+            { t: 'CAMERA',      s: 'A. Dzhurov',        ty: 'Motion',         y: '2020', vid: V('Camera_z_A.Dzhurov.mp4') },
+            { t: 'PINEAPPLE',   s: 'A. Dzhurov',        ty: 'Motion',         y: '2020', vid: V('Pineapple_A.Dzhurov.mp4') },
+            { t: 'INFOGRAPHIC', s: 'A. Dzhurov',        ty: 'Motion',         y: '2020', vid: V('infografic_A.Dzhurov.mp4') },
+            { t: 'APPLE',       s: 'Product Launch',    ty: 'Motion',         y: '2025', img: U('1591337676887-a217a6970a8a') },
+            { t: 'ADIDAS',      s: 'Sport Performance', ty: 'Film',           y: '2024', img: U('1556906781-9a412961c28c') },
+            { t: 'TESLA',       s: 'Model X',           ty: '3D Viz',         y: '2025', img: U('1617788138017-80ad40651399') },
+            { t: 'NETFLIX',     s: 'Stranger Things',   ty: 'Title Sequence', y: '2024', img: U('1574375927938-d5a98e8ffe85') }
+        ],
+        [ // Digital Experiences
+            { t: 'INVOICESCAN', s: 'invoicescan.eu', ty: 'Website',     y: '2024', site: true, url: 'https://invoicescan.eu/' },
+            { t: 'SPOTIFY',     s: 'Year in Music',  ty: 'Interactive', y: '2024', img: U('1611162617474-5b21e879e113') },
+            { t: 'META',        s: 'Quest 3',        ty: 'Experience',  y: '2025', img: U('1622519407650-3df9883f76a5') }
+        ],
+        [ // Product Design
+            { t: 'SAMSUNG', s: 'Galaxy Unfold', ty: 'Product', y: '2024', img: U('1610945415295-d9bbf067e59c') },
+            { t: 'DISNEY+', s: 'Loki Season 2', ty: 'UI/UX',   y: '2024', img: U('1626814026160-2237a95fc5a0') }
+        ]
+    ];
+
+    // Work-carousel project indices for each service category
+    const SERVICE_CATEGORIES = [
+        [1, 7, 11],    // Branding -> NIKE, GOOGLE, AMAZON
+        [3, 4, 5, 6],  // Motion Design -> APPLE, ADIDAS, TESLA, NETFLIX
+        [0, 2, 9],     // Digital Experiences -> INVOICESCAN, SPOTIFY, META
+        [8, 10]        // Product Design -> SAMSUNG, DISNEY+
+    ];
+
+    // scale a live-site iframe (rendered at 1280x800) to fill its current tile
+    window.scaleSvcFrame = function (media) {
+        const frame = media.querySelector('iframe');
+        if (!frame || frame.style.display === 'none') return;
+        const mw = parseFloat(media.style.width) || 0;
+        const mh = parseFloat(media.style.height) || 0;
+        if (!mw || !mh) return;
+        frame.style.transform = 'scale(' + Math.max(mw / 1280, mh / 800) + ')';
+    };
+
+    // shared info panel bridge: which media currently owns the panel
+    let activeMedia = null, activeClose = null;
+    const intoEl = (e, el) => el && e.relatedTarget && (e.relatedTarget === el || el.contains(e.relatedTarget));
+    if (svcInfo) {
+        svcInfo.addEventListener('mouseleave', (e) => {
+            if (intoEl(e, activeMedia)) return;   // moving back onto the media
+            if (activeClose) activeClose();
+        });
+    }
+
+    medias.forEach((media, i) => {
+        const projects = SERVICES[i % SERVICES.length];
+        const iframe = media.querySelector('iframe');
+        const fImg = media.querySelector('.svc-frame-img');
+        const fVid = media.querySelector('.svc-frame-vid');
+        let proj = 0;
+
+        if (iframe && (location.protocol === 'http:' || location.protocol === 'https:')) {
+            iframe.src = iframe.dataset.src; // live site only loads over http(s)
+        }
+
+        const showProject = (idx) => {
+            const n = projects.length;
+            proj = ((idx % n) + n) % n;
+            const p = projects[proj];
+            if (iframe) iframe.style.display = p.site ? 'block' : 'none';
+            if (fImg) fImg.style.display = p.img ? 'block' : 'none';
+            if (fVid) fVid.style.display = p.vid ? 'block' : 'none';
+            if (p.img && fImg && fImg.getAttribute('src') !== p.img) fImg.src = p.img;
+            if (p.vid && fVid) {
+                if (fVid.getAttribute('src') !== p.vid) { fVid.src = p.vid; try { fVid.load(); } catch (e) {} }
+                try { fVid.play().catch(() => {}); } catch (e) {}
+            }
+            if (p.site && window.scaleSvcFrame) window.scaleSvcFrame(media);
+            // only update the shared info panel for the currently hovered service
+            if (svcInfo && activeMedia === media) {
+                const set = (sel, val) => { const el = svcInfo.querySelector(sel); if (el) el.textContent = val; };
+                set('.svc-info-num', String(proj + 1).padStart(2, '0') + ' / ' + n);
+                set('.svc-info-title', p.t);
+                set('.svc-info-subtitle', p.s);
+                set('.svc-info-type', p.ty);
+                set('.svc-info-year', p.y);
+                // shrink the base font until the title actually fits its column (no overlap)
+                const iw = parseFloat(media.dataset.iw) || 360;
+                const titleEl = svcInfo.querySelector('.svc-info-title');
+                const mainEl = svcInfo.querySelector('.svc-info-main');
+                let base = iw * 0.05;
+                svcInfo.style.fontSize = base + 'px';
+                let guard = 0;
+                while (titleEl && mainEl && titleEl.scrollWidth > mainEl.clientWidth + 1 && base > 6 && guard++ < 40) {
+                    base *= 0.92;
+                    svcInfo.style.fontSize = base + 'px';
+                }
+            }
+        };
+        showProject(0);
+
+        // auto-cycle through this service's projects every 10s (staggered, paused on hover)
+        if (projects.length > 1) {
+            setTimeout(() => {
+                setInterval(() => {
+                    if (media.classList.contains('svc-media-expanded')) return;
+                    showProject(proj + 1);
+                }, 10000);
+            }, i * 2500);
+        }
+
+        // --- hover ---
+        const openMedia = () => {
+            if (!media.dataset.ew) return;
+            activeMedia = media; activeClose = closeMedia;
+            media.style.left = media.dataset.ex + 'px';
+            media.style.top = media.dataset.ey + 'px';
+            media.style.width = media.dataset.ew + 'px';
+            media.style.height = media.dataset.eh + 'px';
+            media.classList.add('svc-media-expanded');
+            document.body.classList.add('svc-focus');
+            if (svcInfo && media.dataset.iw) {
+                svcInfo.style.left = media.dataset.ix + 'px';
+                svcInfo.style.top = media.dataset.iy + 'px';
+                svcInfo.style.width = media.dataset.iw + 'px';
+                svcInfo.style.height = media.dataset.ih + 'px';
+                svcInfo.classList.add('svc-info-shown');
+                if (svcNames[i]) svcNames[i].style.opacity = '0';
+            }
+            showProject(proj); // after the panel has its size, so the text fit is correct
+        };
+        const closeMedia = () => {
+            if (!media.dataset.bw) return;
+            if (activeMedia === media) { activeMedia = null; activeClose = null; }
+            media.style.left = media.dataset.bx + 'px';
+            media.style.top = media.dataset.by + 'px';
+            media.style.width = media.dataset.bw + 'px';
+            media.style.height = media.dataset.bh + 'px';
+            media.classList.remove('svc-media-expanded');
+            document.body.classList.remove('svc-focus');
+            if (window.scaleSvcFrame) window.scaleSvcFrame(media);
+            if (svcInfo) {
+                svcInfo.classList.remove('svc-info-shown');
+                if (svcNames[i]) svcNames[i].style.opacity = '';
+            }
+            showProject(0); // back to the first project
+        };
+
+        media.addEventListener('mouseenter', openMedia);
+        media.addEventListener('mouseleave', (e) => {
+            if (intoEl(e, svcInfo)) return; // moving onto the info panel keeps it open
+            closeMedia();
+        });
+
+        // click opens the current project's site (if it has a url)
+        media.addEventListener('click', () => {
+            const p = projects[proj];
+            if (p && p.url) window.open(p.url, '_blank', 'noopener');
+        });
+
+        // the service NAME acts as a button -> opens the Work section at this category
+        const nameEl = svcNames[i];
+        if (nameEl) {
+            nameEl.style.cursor = 'pointer';
+            nameEl.addEventListener('click', () => {
+                if (window.openWorkCategory) window.openWorkCategory(SERVICE_CATEGORIES[i % SERVICE_CATEGORIES.length]);
+            });
+            // same hover effect as the nav buttons: light up the grid square behind it
+            nameEl.addEventListener('mouseenter', () => { if (window.heroHighlight) window.heroHighlight(nameEl, true); });
+            nameEl.addEventListener('mouseleave', () => { if (window.heroHighlight) window.heroHighlight(nameEl, false); });
+        }
+
+        // scroll through this service's projects while hovered (one per gesture)
+        let wheelLock = false;
+        media.addEventListener('wheel', (e) => {
+            if (!media.classList.contains('svc-media-expanded')) return;
+            e.preventDefault();
+            if (wheelLock) return;
+            wheelLock = true;
+            setTimeout(() => { wheelLock = false; }, 350);
+            showProject(proj + (e.deltaY > 0 ? 1 : -1));
+        }, { passive: false });
     });
 })();
 
@@ -1071,6 +1469,14 @@ let currentIndex = 0;
 let isScrolling = false;
 let scrollMomentum = 0;
 let targetIndex = 0;
+// Work carousel playlist: which project indices are shown (all, or one category)
+let playlist = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+function navProject(dir) {
+    const len = playlist.length;
+    let pos = playlist.indexOf(currentIndex);
+    if (pos < 0) pos = 0;
+    currentIndex = playlist[(pos + dir + len) % len];
+}
 
 if (workBtn && workOverlay) {
     const slides = workOverlay.querySelectorAll('.work-slide');
@@ -1267,9 +1673,13 @@ if (workBtn && workOverlay) {
             } else {
                 slideImage.removeAttribute('data-title');
                 slide.style.cursor = '';
-                if (index === (currentIndex - 1 + slides.length) % slides.length) {
+                // left/right neighbours come from the playlist (so a category shows only its own)
+                const pos = playlist.indexOf(currentIndex);
+                const leftIdx = playlist[(pos - 1 + playlist.length) % playlist.length];
+                const rightIdx = playlist[(pos + 1) % playlist.length];
+                if (playlist.length > 1 && index === leftIdx) {
                     slide.setAttribute('data-position', 'left');
-                } else if (index === (currentIndex + 1) % slides.length) {
+                } else if (playlist.length > 1 && index === rightIdx) {
                     slide.setAttribute('data-position', 'right');
                 }
             }
@@ -1311,9 +1721,11 @@ if (workBtn && workOverlay) {
             projectYear.textContent = project.year;
         }
         
-        // Update counter (01-12 format)
-        const counterNumber = (currentIndex + 1).toString().padStart(2, '0');
-        counterCurrent.textContent = counterNumber;
+        // Update counter — position within the playlist / playlist length
+        const pos = Math.max(0, playlist.indexOf(currentIndex));
+        counterCurrent.textContent = (pos + 1).toString().padStart(2, '0');
+        const counterTot = workOverlay.querySelector('.work-counter-total');
+        if (counterTot) counterTot.textContent = playlist.length.toString().padStart(2, '0');
         
         // Update background color on .pa-bg element with smooth transition
         const paBg = workOverlay.querySelector('.pa-bg');
@@ -1371,10 +1783,10 @@ if (workBtn && workOverlay) {
                 
                 if (scrollMomentum > 0) {
                     // Scroll down = next project
-                    currentIndex = (currentIndex + 1) % slides.length;
+                    navProject(1);
                 } else {
                     // Scroll up = previous project
-                    currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+                    navProject(-1);
                 }
                 
                 updateCarousel(true);
@@ -1399,7 +1811,7 @@ if (workBtn && workOverlay) {
                 e.preventDefault();
                 if (!isScrolling) {
                     isScrolling = true;
-                    currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+                    navProject(-1);
                     updateCarousel(true);
                     setTimeout(() => { isScrolling = false; }, 1200);
                 }
@@ -1407,7 +1819,7 @@ if (workBtn && workOverlay) {
                 e.preventDefault();
                 if (!isScrolling) {
                     isScrolling = true;
-                    currentIndex = (currentIndex + 1) % slides.length;
+                    navProject(1);
                     updateCarousel(true);
                     setTimeout(() => { isScrolling = false; }, 1200);
                 }
@@ -1427,14 +1839,26 @@ if (workBtn && workOverlay) {
         });
     });
 
+    const ALL_PROJECTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
     workBtn.addEventListener('click', (e) => {
         e.preventDefault();
+        playlist = ALL_PROJECTS.slice(); // Work button shows every project
         workOverlay.classList.add('active');
         document.body.style.overflow = 'hidden';
         document.body.classList.add('work-overlay-active');
         currentIndex = 0;
         updateCarousel(false);
     });
+
+    // open the Work overlay filtered to a category (used by the service labels)
+    window.openWorkCategory = function (indices) {
+        playlist = (indices && indices.length) ? indices.slice() : ALL_PROJECTS.slice();
+        workOverlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        document.body.classList.add('work-overlay-active');
+        currentIndex = playlist[0];
+        updateCarousel(false);
+    };
     
     // Touch/Swipe support for mobile devices
     let touchStartX = 0;
@@ -1464,10 +1888,10 @@ if (workBtn && workOverlay) {
             
             if (diffX > 0) {
                 // Swipe left = next project
-                currentIndex = (currentIndex + 1) % slides.length;
+                navProject(1);
             } else {
                 // Swipe right = previous project
-                currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+                navProject(-1);
             }
             
             updateCarousel(true);

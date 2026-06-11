@@ -60,16 +60,7 @@ body {
    Grain Overlay
    =========================== */
 .grain-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 9999;
-    opacity: 0.05;
-    background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="3.5" numOctaves="4" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
-    animation: grainAnimation 8s steps(10) infinite;
+    display: none; /* removed: animated grain layer over the background */
 }
 
 @keyframes grainAnimation {
@@ -3274,7 +3265,7 @@ textarea:-webkit-autofill:active {
     justify-content: flex-end !important;
     align-items: center !important;
     gap: 0 !important;
-    padding: 0 60px !important;
+    padding: 0 230px 0 60px !important; /* keep Studio clear of the corner language switch */
     margin-top: 0 !important;
 }
 .nav-work-btn {
@@ -3290,8 +3281,9 @@ textarea:-webkit-autofill:active {
     align-items: center !important;
     background: transparent !important;
     color: #ffffff !important;
-    padding: 8px 4px !important;
+    padding: 14px 18px !important;
     gap: 12px !important;
+    transition: color 0.3s ease, transform 0.3s cubic-bezier(0.23,1,0.32,1) !important;
 }
 .nav-side-btn span {
     writing-mode: horizontal-tb !important;
@@ -3299,7 +3291,7 @@ textarea:-webkit-autofill:active {
     font-size: 20px !important;
     font-weight: 600 !important;
     letter-spacing: 1.5px !important;
-    text-transform: capitalize !important;
+    text-transform: uppercase !important;
 }
 .nav-side-btn::before {
     content: '';
@@ -3312,6 +3304,7 @@ textarea:-webkit-autofill:active {
 }
 .nav-side-btn:hover {
     background: transparent !important;
+    color: #263238 !important; /* text turns dark; the grid square behind turns light (JS) */
 }
 /* hover slides the button (Studio moves left; Work keeps its -50% centering) */
 .nav-studio-btn:hover { transform: translateX(-8px) !important; }
@@ -3331,37 +3324,39 @@ textarea:-webkit-autofill:active {
     align-items: center !important;
     background: transparent !important;
     color: #ffffff !important;
-    padding: 0 !important;
-    gap: 16px !important;
+    padding: 14px 18px !important;
+    gap: 12px !important;
     z-index: 10001 !important;
+    transition: transform 0.4s cubic-bezier(0.23,1,0.32,1) !important;
 }
 .nav-contact-btn span {
     writing-mode: horizontal-tb !important;
     text-orientation: mixed !important;
-    font-size: 15px !important;
+    font-size: 20px !important;
     font-weight: 600 !important;
-    letter-spacing: 2px !important;
+    letter-spacing: 1.5px !important;
+    text-transform: uppercase !important;
     color: #ffffff !important;
 }
-.nav-contact-btn svg {
-    display: block !important;
-    width: 62px !important;
-    height: 62px !important;
-    padding: 18px !important;
-    border-radius: 50% !important;
-    background: #f5b946 !important;
-    stroke: #0a0a0a !important;
-    transform: rotate(-45deg) !important;
-    box-sizing: border-box !important;
-    transition: transform 0.4s cubic-bezier(0.23,1,0.32,1) !important;
+/* match the Work/Studio buttons: circle marker, no icon */
+.nav-contact-btn svg { display: none !important; }
+.nav-contact-btn::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 50%;
+    display: inline-block;
+    transition: background 0.3s ease, border-color 0.3s ease;
 }
-/* hover slides the contact button too */
 .nav-contact-btn:hover {
     background: transparent !important;
     transform: translateX(-8px) !important;
 }
-.nav-contact-btn:hover svg {
-    transform: rotate(-45deg) scale(1.08) !important;
+.nav-contact-btn:hover span { color: #263238 !important; } /* text dark; square behind turns light (JS) */
+.nav-contact-btn:hover::before {
+    background: #f5b946;
+    border-color: #f5b946;
 }
 
 /* --- Hero text: small, top-right (28k style) --- */
@@ -3502,7 +3497,11 @@ textarea:-webkit-autofill:active {
     position: relative;
     z-index: 10002; /* above the giant logo box so it stays hoverable */
     width: 270px;   /* fixed width so revealing the full address doesn't push Services */
+    box-sizing: border-box;
+    padding: 16px 20px;
 }
+.hero-meta-location:hover .hero-meta-label { color: rgba(38, 50, 56, 0.55) !important; }
+.hero-meta-location:hover .hero-meta-value { color: #263238 !important; } /* text dark; square behind turns light (JS) */
 .hero-loc-short {
     display: block;
 }
@@ -3543,13 +3542,118 @@ textarea:-webkit-autofill:active {
    when the video ends they fade in, each centred on a grid tile.
    ============================================================ */
 body:not(.hero-settled) .hero-meta-location,
-body:not(.hero-settled) .hero-meta-services,
+body:not(.hero-settled) .hero-service,
+body:not(.hero-settled) .svc-media,
 body:not(.hero-settled) .hero-content,
+body:not(.hero-settled) .logo-group,
+body:not(.hero-settled) .lang-switch,
 body:not(.hero-settled) #n-work,
 body:not(.hero-settled) #n-ab,
 body:not(.hero-settled) .nav-contact-btn {
     opacity: 0 !important;
     pointer-events: none !important;
+}
+
+/* service NAME — a label centred in its tile */
+.hero-service {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.92);
+    white-space: nowrap;
+    text-align: center;
+    transition: color 0.3s ease;
+}
+.hero-service:hover { color: #263238; } /* text dark; the grid square behind lights up (JS) */
+/* service MEDIA — fills the tile to the right; on hover it grows to a 2x2 block
+   and reveals a project caption */
+.svc-media {
+    position: fixed;
+    overflow: hidden;
+    z-index: 10004;
+    pointer-events: auto;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.05);
+    opacity: 0;
+    transition: opacity 0.7s ease,
+                left 0.45s cubic-bezier(0.23, 1, 0.32, 1),
+                top 0.45s cubic-bezier(0.23, 1, 0.32, 1),
+                width 0.45s cubic-bezier(0.23, 1, 0.32, 1),
+                height 0.45s cubic-bezier(0.23, 1, 0.32, 1),
+                box-shadow 0.4s ease;
+}
+.svc-media.svc-media-shown { opacity: 1; }
+.svc-media img,
+.svc-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover !important; /* fill the tile, no black letterbox bars */
+    display: block;
+    transition: opacity 0.4s ease;
+}
+.svc-media video {
+    background: #ffffff; /* fallback so no black shows before a frame paints */
+}
+/* live-site iframe rendered at desktop width, scaled (via JS) to fill the tile */
+.svc-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1280px;
+    height: 800px;
+    border: 0;
+    transform-origin: top left;
+    pointer-events: none;
+    background: #ffffff;
+}
+/* image / video shown for the work projects when scrolling */
+.svc-frame-img,
+.svc-frame-vid {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+    pointer-events: none;
+}
+.svc-media.svc-media-expanded {
+    z-index: 10020;
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.7);
+}
+
+/* project caption, revealed when the media is expanded */
+.svc-cap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.4) 55%, transparent 100%);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    pointer-events: none;
+}
+.svc-media-expanded .svc-cap {
+    opacity: 1;
+    transform: translateY(0);
+}
+.svc-cap-t {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+.svc-cap-d {
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.82);
 }
 
 /* hero text settles centred inside the right-middle tile block */
@@ -3591,4 +3695,129 @@ body:not(.hero-settled) .nav-contact-btn {
 }
 .settled-el .hero-loc-full {
     align-items: center;
+}
+
+/* ============================================================
+   LOGO split into 4 groups, each centred in a left-column tile
+   ============================================================ */
+.logo-group {
+    position: fixed;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    place-items: center;
+    z-index: 10001;
+    pointer-events: none;
+    color: #ffffff;
+    background: #263238; /* carries its own dark tile so it stays sharp when the grid blurs */
+    font-weight: 800;
+    line-height: 0.85;
+    letter-spacing: 0;
+    transition: color 0.3s ease, opacity 0.7s ease;
+}
+.logo-group span {
+    display: block;
+}
+.nav-logo:hover .logo-group {
+    color: var(--color-accent);
+}
+
+/* hide all hero / settle elements while any overlay (Work/Studio/Contact) is open */
+body:has(#workOverlay.active, #studioOverlay.active, #contactOverlay.active) .logo-group,
+body:has(#workOverlay.active, #studioOverlay.active, #contactOverlay.active) .hero-service,
+body:has(#workOverlay.active, #studioOverlay.active, #contactOverlay.active) .svc-media,
+body:has(#workOverlay.active, #studioOverlay.active, #contactOverlay.active) .hero-content,
+body:has(#workOverlay.active, #studioOverlay.active, #contactOverlay.active) .hero-meta-location {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Digital Experiences hover: project info panel, placed into 2 tiles by JS.
+   Work-section font sizes. */
+.svc-info {
+    position: fixed;
+    background: #fafafa; /* light panel from the palette (like the Work section) */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2em;
+    padding: 0 2.4em;
+    font-size: 18px; /* base; scaled to the panel size by JS so text never overflows */
+    opacity: 0;
+    transition: opacity 0.45s ease;
+    pointer-events: none;
+    color: #333333;
+    box-sizing: border-box;
+    z-index: 10021;
+}
+.svc-info.svc-info-shown { opacity: 1; pointer-events: auto; }
+.svc-info-num {
+    position: absolute;
+    top: 1.3em;
+    left: 2.4em;
+    font-size: 0.72em;
+    letter-spacing: 1px;
+    color: rgba(51, 51, 51, 0.5);
+}
+.svc-info-main { flex: 1; min-width: 0; }
+.svc-info-title { font-size: 2.55em; font-weight: 700; letter-spacing: 1px; line-height: 1; white-space: nowrap; color: #333333; }
+.svc-info-subtitle { font-size: 1.05em; font-weight: 400; color: rgba(51, 51, 51, 0.6); margin-top: 0.4em; }
+.svc-info-meta { display: flex; flex-direction: column; gap: 0.2em; text-align: right; flex-shrink: 0; }
+.svc-info-type { font-size: 1.05em; font-weight: 400; color: #333333; }
+.svc-info-year { font-size: 1.05em; font-weight: 400; color: rgba(51, 51, 51, 0.6); }
+
+/* focus: while a service is hovered, blur everything except the logo + the expanded media */
+.hero-background,
+.hero-content,
+.hero-service,
+.hero-meta-location,
+.nav-menu,
+.nav-contact-btn {
+    transition: filter 0.4s ease;
+}
+body.svc-focus .hero-background,
+body.svc-focus .hero-content,
+body.svc-focus .hero-service,
+body.svc-focus .hero-meta-location,
+body.svc-focus .nav-menu,
+body.svc-focus .nav-contact-btn,
+body.svc-focus .svc-media:not(.svc-media-expanded) {
+    filter: blur(7px);
+}
+
+/* ============================================================
+   LANGUAGE SWITCH (top-right)
+   ============================================================ */
+.lang-switch {
+    position: fixed;
+    top: 32px;            /* overridden by JS to centre it in the corner grid tile */
+    right: 60px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 10002;
+    pointer-events: auto;
+    transition: opacity 0.7s ease;
+}
+.lang-opt {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    padding: 4px 2px;
+    transition: color 0.3s ease;
+}
+.lang-opt.active { color: #ffffff; }
+.lang-sep { color: rgba(255, 255, 255, 0.3); font-size: 18px; transition: color 0.3s ease; }
+/* on hover the grid square behind lights up (JS) -> text goes dark */
+.lang-switch:hover .lang-opt { color: rgba(38, 50, 56, 0.55); }
+.lang-switch:hover .lang-opt.active,
+.lang-switch:hover .lang-opt:hover { color: #0a0a0a; }
+.lang-switch:hover .lang-sep { color: rgba(38, 50, 56, 0.35); }
+/* hide the switch when an overlay is open (like the other hero elements) */
+body:has(#workOverlay.active, #studioOverlay.active, #contactOverlay.active) .lang-switch {
+    opacity: 0;
+    pointer-events: none;
 }

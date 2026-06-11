@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FRAGMENT FABRIC - Creative Studio</title>
-    <link rel="stylesheet" href="css/styles.css?v=3">
+    <link rel="stylesheet" href="css/styles.css?v=44">
 </head>
 <body>
     <!-- Preloader / Loading Screen (waits for hero video to buffer) -->
@@ -32,18 +32,17 @@
     <nav class="nav">
         <div class="nav-left">
             <a href="#home" class="nav-logo" id="logo">
-                <div class="logo-text-vertical">
-                    <div class="logo-line">FRAGMENT</div>
-                    <div class="logo-line">FABRIC</div>
-                </div>
-                <div class="logo-subtitle">CREATIVE STUDIO</div>
+                <div class="logo-group" data-g="0"><span>F</span><span>F</span><span>R</span><span>A</span></div>
+                <div class="logo-group" data-g="1"><span>A</span><span>B</span><span>G</span><span>R</span></div>
+                <div class="logo-group" data-g="2"><span>M</span><span>I</span><span>E</span><span>C</span></div>
+                <div class="logo-group" data-g="3"><span>N</span><span></span><span>T</span><span></span></div>
             </a>
             <div class="nav-spacer"></div>
             <a href="#contact" class="nav-contact-btn">
                 <svg class="btn-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none">
                     <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
-                <span>CONTACT</span>
+                <span data-en="Contact" data-bg="Контакт">Contact</span>
             </a>
         </div>
         <div class="nav-menu">
@@ -51,14 +50,20 @@
                 <svg class="btn-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none">
                     <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
-                <span>WORK</span>
+                <span data-en="Work" data-bg="Проекти">Work</span>
             </div>
             <div id="n-ab" class="nav-side-btn nav-studio-btn" style="cursor: pointer;">
                 <svg class="btn-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none">
                     <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
-                <span>STUDIO</span>
+                <span data-en="Studio" data-bg="Студио">Studio</span>
             </div>
+        </div>
+        <!-- Language switch (top-right) -->
+        <div class="lang-switch" id="langSwitch">
+            <button class="lang-opt active" data-lang="en">EN</button>
+            <span class="lang-sep">/</span>
+            <button class="lang-opt" data-lang="bg">BG</button>
         </div>
         <div class="nav-toggle" id="navToggle">
             <span></span>
@@ -347,13 +352,13 @@
             <img src="images/anubis-web3.png" alt="Anubis Web3" class="anubis-image" id="anubisImage">
         </div>
         <div class="hero-content">
-            <p class="hero-eyebrow">A Creative Studio</p>
+            <p class="hero-eyebrow" data-en="A Creative Studio" data-bg="Творческо студио">A Creative Studio</p>
             <h1 class="hero-title" data-splitting>
-                <span class="line"><span class="word">Creating Visual</span></span>
-                <span class="line"><span class="word">Stories That</span></span>
-                <span class="line"><span class="word">Inspire</span></span>
+                <span class="line"><span class="word" data-en="Creating Visual" data-bg="Създаваме визуални">Creating Visual</span></span>
+                <span class="line"><span class="word" data-en="Stories That" data-bg="истории, които">Stories That</span></span>
+                <span class="line"><span class="word" data-en="Inspire" data-bg="вдъхновяват">Inspire</span></span>
             </h1>
-            <p class="hero-subtitle reveal-text">Motion Design / 3D Visualization / Branding</p>
+            <p class="hero-subtitle reveal-text" data-en="Motion Design / 3D Visualization / Branding" data-bg="Моушън дизайн / 3D визуализация / брандинг">Motion Design / 3D Visualization / Branding</p>
         </div>
     </section>
 
@@ -494,26 +499,41 @@
     <!-- 28k-style bottom meta row (body-level so it stacks above the giant logo) -->
     <div class="hero-meta">
         <div class="hero-meta-col hero-meta-location">
-            <span class="hero-meta-label">Locations</span>
+            <span class="hero-meta-label" data-en="Locations" data-bg="Локации">Locations</span>
             <div class="hero-loc-wrap">
-                <span class="hero-meta-value hero-loc-short">Kazanlak, BG</span>
+                <span class="hero-meta-value hero-loc-short" data-en="Kazanlak, BG" data-bg="Казанлък, BG">Kazanlak, BG</span>
                 <div class="hero-loc-full">
-                    <span class="hero-meta-value">6100, Georgi Benkovski 6 str</span>
-                    <span class="hero-meta-value">Kazanlak, Bulgaria</span>
+                    <span class="hero-meta-value" data-en="6100, Georgi Benkovski 6 str" data-bg="6100, ул. Георги Бенковски 6">6100, Georgi Benkovski 6 str</span>
+                    <span class="hero-meta-value" data-en="Kazanlak, Bulgaria" data-bg="Казанлък, България">Kazanlak, Bulgaria</span>
                 </div>
-            </div>
-        </div>
-        <div class="hero-meta-col hero-meta-services">
-            <span class="hero-meta-label">Services</span>
-            <div class="hero-meta-list">
-                <span class="hero-meta-value">Motion Design</span>
-                <span class="hero-meta-value">3D Visualization</span>
-                <span class="hero-meta-value">Branding</span>
-                <span class="hero-meta-value">Creative Direction</span>
             </div>
         </div>
     </div>
 
-    <script src="js/script.js?v=3"></script>
+    <!-- services — the NAME scatters into a tile; its MEDIA fills the tile to the right.
+         Media is a placeholder for now and cycles every 10s (staggered). -->
+    <div class="hero-service" data-en="Branding" data-bg="Брандинг">Branding</div>
+    <div class="hero-service" data-en="Motion Design" data-bg="Моушън дизайн">Motion Design</div>
+    <div class="hero-service" data-en="Digital Experiences" data-bg="Дигитални преживявания">Digital Experiences</div>
+    <div class="hero-service" data-en="Product Design" data-bg="Продуктов дизайн">Product Design</div>
+    <div class="svc-media"><img class="svc-frame-img" alt=""></div>
+    <div class="svc-media"><img class="svc-frame-img" alt=""><video class="svc-frame-vid" muted loop playsinline></video></div>
+    <div class="svc-media"><iframe class="svc-frame" data-src="https://invoicescan.eu/" scrolling="no" tabindex="-1"></iframe><img class="svc-frame-img" alt=""></div>
+    <div class="svc-media"><img class="svc-frame-img" alt=""></div>
+
+    <!-- project info panel for the Digital Experiences hover (placed into 2 tiles by JS) -->
+    <div class="svc-info" id="svcInfo">
+        <div class="svc-info-num">01 / 12</div>
+        <div class="svc-info-main">
+            <div class="svc-info-title">INVOICESCAN</div>
+            <div class="svc-info-subtitle">invoicescan.eu</div>
+        </div>
+        <div class="svc-info-meta">
+            <div class="svc-info-type">Website</div>
+            <div class="svc-info-year">2024</div>
+        </div>
+    </div>
+
+    <script src="js/script.js?v=44"></script>
 </body>
 </html>
